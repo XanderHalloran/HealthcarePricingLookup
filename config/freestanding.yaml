@@ -6,8 +6,11 @@
 # time (no re-ingest). MDsave MRI/CT prices are "any one body part" bundles, so the
 # same figure maps to several CPTs in that contrast tier (per the published source).
 # type: imaging | asc.
+# price_kind: bundle marks the MDsave prepaid-bundle sources; the app labels those 'prepaid bundle'
+# instead of 'cash' (ColonoscopyAssist is a program rate, so it has no price_kind).
 facilities:
   - id: SIMONMED
+    price_kind: bundle        # MDsave prepaid bundle, not a walk-in cash quote
     name: SimonMed Imaging
     type: imaging
     city: Phoenix metro
@@ -16,24 +19,28 @@ facilities:
               "77067": 191, "93880": 239, "71046": 74 }
 
   - id: DIAGIMAGING
+    price_kind: bundle        # MDsave prepaid bundle, not a walk-in cash quote
     name: Diagnostic Imaging Center
     type: imaging
     city: Phoenix
     prices: { "72148": 267, "72141": 266, "73721": 281, "70551": 274 }
 
   - id: OPENMRI
+    price_kind: bundle        # MDsave prepaid bundle, not a walk-in cash quote
     name: Open MRI Solutions
     type: imaging
     city: Phoenix
     prices: { "70551": 425, "72148": 425, "73721": 425, "71046": 90 }
 
   - id: MRIOFAZ
+    price_kind: bundle        # MDsave prepaid bundle, not a walk-in cash quote
     name: MRI of Arizona
     type: imaging
     city: Phoenix
     prices: { "70551": 526, "72148": 526, "73721": 526, "70553": 676 }
 
   - id: SUNRAD
+    price_kind: bundle        # MDsave prepaid bundle, not a walk-in cash quote
     name: Sun Radiology
     type: imaging
     city: Glendale

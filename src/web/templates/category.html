@@ -24,7 +24,7 @@
   <div class="fac-h">Lowest published prices: {{ r.svc.desc }} (CPT {{ r.code }})</div>
   <table class="ptable"><thead><tr><th>Facility</th><th class="r">Price</th></tr></thead>
   <tbody>{% for h in r.sm.lowest %}<tr><td>{% set _u = fac_url(h) %}{% if _u %}<a href="{{ _u }}">{{ h.name }}</a>{% else %}{{ h.name }}{% endif %}<span class="sub">{{ 'Hospital' if (h.type or 'hospital') == 'hospital' else 'Independent ' ~ h.type }}</span></td>
-    <td class="r money">{{ money(h.price) }}<span class="sub"><span class="kind {{ 'cash' if h.rate_type == 'cash' else 'neg' }}">{{ 'cash' if h.rate_type == 'cash' else 'negotiated median' }}</span></span></td></tr>{% endfor %}</tbody></table>
+    <td class="r money">{{ money(h.price) }}<span class="sub"><span class="kind {{ 'bundle' if h.price_kind == 'bundle' else ('cash' if h.rate_type == 'cash' else 'neg') }}">{{ 'prepaid bundle' if h.price_kind == 'bundle' else ('cash' if h.rate_type == 'cash' else 'negotiated median') }}</span></span></td></tr>{% endfor %}</tbody></table>
   <p class="refreshed"><a href="{{ r.url }}">All {{ r.sm.n_fac }} facilities for CPT {{ r.code }} →</a></p>
 </div>
 {% endfor %}

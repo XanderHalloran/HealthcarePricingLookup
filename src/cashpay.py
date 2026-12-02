@@ -1,7 +1,8 @@
 """Independent cash-pay directory: Arizona providers that post self-pay prices themselves.
 
 Reads config/cashpay/seed_providers.json (CASHPAY_SEED overrides). Pure data, no web code.
-Hard rules (see config/cashpay/README.md): no paid placement, so ordering is ONLY price
+Rows with a blank/free-text procedure code, no source, no date, or whose provider has no address
+are held back (data["review"]) and never shown; they stay in the seed file. Hard rules (see config/cashpay/README.md): no paid placement, so ordering is ONLY price
 then data quality; every price carries its source and dates; MDsave = prepaid bundle;
 providers are never merged by address.
 """
@@ -74,27 +75,78 @@ def _group(name):
     return "other"
 
 
+_VALID_CODE_RE = re.compile(r"\b(?:\d{5}|[A-Z]\d{4})\b")
+_MEMBERSHIP_RE = re.compile(r"member|\bplans?\b|enroll", re.I)
+_MONTHLY_RE = re.compile(r"\bmonthly\b|per month|/\s*mo\b|a month", re.I)
+_OTHER_PERIOD_RE = re.compile(r"\bannual(?:ly)?\b|\byearly\b|per year|/\s*yr\b|\bweekly\b|\bdaily\b|\bquarterly\b", re.I)
+
+
+def is_membership(name, ptype):
+    """A recurring membership/plan fee (direct primary care), not a procedure with a CPT."""
+    return ptype == "direct_primary_care" and bool(_MEMBERSHIP_RE.search(name or ""))
+
+
+def membership_period(name, notes):
+    """'per month' only when the source says monthly; any other/unclear period -> None so the
+    page says 'membership, see source'. The first period word in the notes wins (so
+    'Monthly ($1,560/year)' is monthly and 'Annual. ...' is not); the name is the fallback."""
+    for txt in (notes or "", name or ""):
+        m, o = _MONTHLY_RE.search(txt), _OTHER_PERIOD_RE.search(txt)
+        if m and (not o or m.start() < o.start()):
+            return "per month"
+        if o:
+            return None
+    return None
+
+
+def review_reasons_for_row(q, prov_page, ptype):
+    """Why a seed row is held back from public pages (empty list = publishable). Rows are never
+    deleted; they stay in the seed file and in data['review'] so a person can fix them. Always
+    recomputed from the data, so fixing the row is all it takes to publish it."""
+    why = []
+    code = (q.get("cpt") or "").strip()
+    if not is_membership(q.get("procedure_name"), ptype):        # a membership has no procedure code
+        if not code:
+            why.append("blank_code")
+        elif not _VALID_CODE_RE.search(code):
+            why.append("free_text_code")
+    if not (q.get("source_url") or prov_page):
+        why.append("no_source")
+    if not q.get("date_checked"):
+        why.append("no_date")
+    return list(dict.fromkeys(why))
+
+
 def load(path):
     """-> {"providers": [...], "by_slug": {...}, "rows": [...], "meta": {...}}; empty when no seed."""
-    empty = {"providers": [], "by_slug": {}, "rows": [], "meta": {}}
+    empty = {"providers": [], "by_slug": {}, "rows": [], "meta": {}, "review": [], "review_providers": []}
     if not path or not os.path.exists(path):
         return empty
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    providers, by_slug, rows = [], {}, []
+    providers, by_slug, rows, review, review_providers = [], {}, [], [], []
     for p in data.get("providers", []):
         slug = base = slugify(p["provider_name"])
         n = 2
         while slug in by_slug:                       # never merge two providers, even same name/address
             slug, n = f"{base}-{n}", n + 1
+        virtual = bool(p.get("virtual"))
+        prov_why = []
+        if not virtual and not (p.get("address") or "").strip():
+            prov_why.append("no_address")                       # no street address: held back, not deleted
+        prov_why = list(dict.fromkeys(prov_why))
         prov = {
             "slug": slug, "name": p["provider_name"], "chain": p.get("chain") or "",
             "type": p.get("type") or "", "type_label": TYPE_LABELS.get(p.get("type"), "Independent"),
-            "city": p.get("city") or "", "city_slug": slugify(p.get("city")), "state": p.get("state") or "AZ",
+            "virtual": virtual, "needs_review": prov_why,
+            "city": "Virtual / telehealth" if virtual else (p.get("city") or ""),
+            "city_slug": "virtual" if virtual else slugify(p.get("city")), "state": p.get("state") or "AZ",
+            "place": "Virtual / telehealth" if virtual else (p.get("city") or ""),
             "address": p.get("address") or "", "zip": p.get("zip") or "", "metro_text": p.get("metro") or "",
             "metro": METRO_KEYS.get(p.get("metro")), "price_page": p.get("price_page_url") or "",
             "notes": p.get("notes") or "", "rows": [],
         }
+        held = []
         for q in p.get("procedures", []):
             price = q.get("cash_price")
             price = float(price) if price not in (None, "") else None
@@ -113,17 +165,34 @@ def load(path):
                                "Cash program rate" if src_type == "cash_program" else "Published cash price"),
                 "group": _group(q.get("procedure_name")),
             }
+            row["membership"] = is_membership(row["name"], prov["type"])
+            # membership fees: 'per month' only when the source says monthly
+            row["price_suffix"] = ""
+            if row["membership"] and price is not None and status != "call_for_price":
+                row["price_suffix"] = membership_period(row["name"], row["notes"]) or "membership, see source"
+            row["needs_review"] = review_reasons_for_row(q, prov["price_page"], prov["type"]) + (
+                ["provider_" + w for w in prov_why])
+            if row["needs_review"]:
+                held.append(row)
+                continue
             # data quality: older source document or a 'from' price ranks below an equal price
             row["quality"] = (1 if row["doc_date"] else 0) + (1 if row["from"] else 0)
             prov["rows"].append(row)
             rows.append(row)
+        review.extend(held)
+        if prov_why or not prov["rows"]:
+            review_providers.append(prov)
+        if not prov["rows"]:                                      # nothing publishable: no listing, no profile
+            continue
+        prov["n_review"] = len(held)
         prov["n_priced"] = sum(1 for r in prov["rows"] if r["price"] is not None)
         prov["low"] = min((r["price"] for r in prov["rows"] if r["price"] is not None), default=None)
         prov["groups"] = sorted({r["group"] for r in prov["rows"]})
         by_slug[slug] = prov
         providers.append(prov)
     meta = {k: data.get(k) for k in ("generated", "disclaimer", "counts")}
-    return {"providers": providers, "by_slug": by_slug, "rows": rows, "meta": meta}
+    return {"providers": providers, "by_slug": by_slug, "rows": rows, "meta": meta,
+            "review": review, "review_providers": review_providers}
 
 
 def rank(rows, code=None):
