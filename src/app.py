@@ -35,6 +35,7 @@ from eob import extract_eob
 from normalize import to_float
 from payers import CANONICAL
 import capture
+import iploc
 
 # Friendly section headers for the shop picker, keyed by allowlist category.
 CAT_LABELS = {
@@ -271,6 +272,57 @@ def _market(state):
     return st if st in {s["code"] for s in _live_states()} else DEFAULT_STATE
 
 
+def _visitor_state(request):
+    """The market to open on: ?state=, then the traq_state cookie, then the visitor's
+    IP when that state has data, then the default market. Cached on the request.
+    A lookup failure never escapes — the page still renders."""
+    cached = getattr(getattr(request, "state", None), "visitor_state", None)
+    if cached:
+        return cached
+    try:
+        live = {s["code"] for s in _live_states()}
+        query = request.query_params.get("state") or ""
+        cookie = request.cookies.get(iploc.COOKIE, "")
+        q, c = query.strip().upper(), cookie.strip().upper()
+        ip_state = None
+        if q not in live and c not in live:
+            peer = request.client.host if request.client else None
+            ip_state = iploc.state_for_ip(iploc.client_ip(request.headers, peer))
+        result = iploc.choose_state(query, cookie, ip_state, live, DEFAULT_STATE)
+    except Exception:
+        result = (DEFAULT_STATE, "default")
+    try:
+        request.state.visitor_state = result
+    except Exception:
+        pass
+    return result
+
+
+def _chrome(request):
+    """Header/footer context: the visitor's market, so the state control and links follow it."""
+    st, src = _visitor_state(request)
+    live = _live_states()
+    return {
+        "state": st, "nav_state": st, "state_source": src,
+        "state_name": MARKETS[st]["name"], "state_slug": MARKETS[st]["slug"],
+        "state_path": _state_path(st), "state_list": live,
+        "live_codes": [s["code"] for s in live], "n_hosp": MARKETS[st].get("n", 0),
+    }
+
+
+def _maybe_state_cookie(request, response):
+    """Remember an explicit ?state= so the next page doesn't snap back to the IP guess.
+    IP detection itself is not stored — a later visit from somewhere else may re-detect."""
+    try:
+        st, src = _visitor_state(request)
+    except Exception:
+        return response
+    if src == "query" and st:
+        response.set_cookie(iploc.COOKIE, st, max_age=60 * 60 * 24 * 365,
+                            path="/", samesite="lax")
+    return response
+
+
 def _area(metro, state=""):
     """Resolve the ortho pages' single Area choice: a metro key, a state code ("All Virginia"),
     or nothing (-> `state` if live, else the default market). Returns (state, metro, metro_ids)."""
@@ -281,11 +333,18 @@ def _area(metro, state=""):
     return st, (st if metro.upper() == st else ""), None
 
 
+def _pick_area(request, metro):
+    """An explicit metro key or state code wins; otherwise the visitor's state."""
+    visit, _src = _visitor_state(request)
+    return _area(metro, visit)
+
+
 def _area_ctx(state, metro):
     """Template context shared by the analysis pages' Area selector."""
-    return {"state": state, "metro": metro, "state_name": MARKETS[state]["name"],
-            "state_list": _live_states(), "metro_list": STATE["metros"]["list"],
-            "n_hosp": MARKETS[state].get("n", 0)}
+    live = _live_states()
+    return {"state": state, "nav_state": state, "metro": metro, "state_name": MARKETS[state]["name"],
+            "state_list": live, "live_codes": [s["code"] for s in live],
+            "metro_list": STATE["metros"]["list"], "n_hosp": MARKETS[state].get("n", 0)}
 
 
 def _state_path(state):
@@ -316,6 +375,7 @@ def _ctx(rows, codes, state, mode, payer="", gfe=None, metro=""):
             "market_n": {x["code"]: x.get("n", 0) for x in _live_states()},
             "market_names": {x["code"]: x["name"] for x in _live_states()},
             "popular": STATE.get("popular", []), "data_refreshed": _vintage(),
+            "live_codes": [x["code"] for x in _live_states()], "nav_state": state,
             "gfe": ("%.0f" % gfe) if gfe else "",
             "issues": detect_issues(rows, gfe) if rows else [],
             "savings": savings_summary(rows) if rows else None}
@@ -343,8 +403,13 @@ def _analyze(codes, state, payer=None, metro=None, lat=None, lon=None):
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request, state: str = "", metro: str = ""):
-    """Home. `?state=CA` (or `?metro=denver`) pre-selects a market; unknown -> default."""
-    ctx = dict(_ctx(None, "", state, "shop", metro=metro), nav="home")
+    """Home. `?state=CA` (or `?metro=denver`) pre-selects a market. With neither, the
+    visitor's IP state is used when that state has data; otherwise the default market."""
+    if metro in STATE["metros"]["ids"]:
+        st, src = STATE["metros"]["state_of"][metro], "query"
+    else:
+        st, src = _visitor_state(request)
+    ctx = dict(_ctx(None, "", st, "shop", metro=metro), nav="home", state_source=src)
     if CONSUMER:
         st = ctx["state"]
         ctx["guide"] = {"tiles": _tiles(st), "state_slug": MARKETS[st]["slug"],
@@ -354,12 +419,14 @@ def index(request: Request, state: str = "", metro: str = ""):
 
 
 @app.get("/card", response_class=HTMLResponse)
-def card(request: Request, code: str, state: str = DEFAULT_STATE, payer: str = "",
+def card(request: Request, code: str, state: str = "", payer: str = "",
          metro: str = "", lat: str = "", lon: str = ""):
     """Single price card for one code — fetched on demand by the shop tab so the
     page stays fast no matter how many services exist. `payer` ties prices to an insurer;
     `metro` restricts the range + facility list to one metro (apples-to-apples);
-    `lat`/`lon` add a distance to each facility."""
+    `lat`/`lon` add a distance to each facility. A blank state follows the visitor."""
+    if not (state or "").strip():
+        state = _visitor_state(request)[0]
     rows = [r for r in _analyze(code, state, payer, metro, lat, lon) if r["resolved"]]
     if not rows:
         return HTMLResponse('<div class="card">No data for that code in this market.</div>')
@@ -399,7 +466,10 @@ def do_analyze(request: Request, codes: str = Form(""), shop_codes: list[str] = 
         codes, mode = "\n".join(shop_codes), "shop"
     else:
         mode = "bill"
-    state = _market(state)
+    if (state or "").strip():
+        state = _market(state)
+    else:
+        state = _visitor_state(request)[0]
     rows = _analyze(codes, state, payer, metro, lat, lon)
     return templates.TemplateResponse(request, "index.html",
                                       _ctx(rows, codes, state, mode, payer, _money_in(gfe), metro))
@@ -463,6 +533,7 @@ def _procedure_page(request, code, metro="", state=DEFAULT_STATE):
     ]}
     detail = _procedure_detail(code, state, metro, d) if CONSUMER else None
     return templates.TemplateResponse(request, "procedure.html", {
+        **_chrome(request),
         "detail": detail,
         "r": r, "city": city, "metro": metro, "desc": desc, "phrase": phrase, "base": BASE_URL, "brand": BRAND,
         "n_hosp": MARKETS[state].get("n", 0), "nav": "compare", "own_ids": OWN_IDS,
@@ -655,7 +726,7 @@ def rates(request: Request, code: str = "", metro: str = "", mine: str = ""):
     """Payer-rate intelligence: facility × payer contracted rates for one code, with market
     percentiles and where a given rate sits. Feature 2 of the ortho brief."""
     svc = _svc(code)
-    state, metro, metro_ids = _area(metro)
+    state, metro, metro_ids = _pick_area(request, metro)
     m = payer_matrix(_con(), RATES_DIR, PAYER_DIR, svc["code"], state,
                      STATE["hospital_names"], metro_ids, PAYER_LIST)
     for r in m["rows"]:
@@ -680,12 +751,12 @@ def rates(request: Request, code: str = "", metro: str = "", mine: str = ""):
 
 
 @app.get("/rates.csv")
-def rates_csv(code: str = "", metro: str = ""):
+def rates_csv(request: Request, code: str = "", metro: str = ""):
     """The same matrix as CSV — contracting teams live in spreadsheets."""
     import csv
     import io
     svc = _svc(code)
-    state, metro, metro_ids = _area(metro)
+    state, metro, metro_ids = _pick_area(request, metro)
     m = payer_matrix(_con(), RATES_DIR, PAYER_DIR, svc["code"], state,
                      STATE["hospital_names"], metro_ids, PAYER_LIST)
     buf = io.StringIO()
@@ -702,7 +773,7 @@ def site_of_care(request: Request, code: str = "", metro: str = ""):
     """Hospital outpatient vs ASC for one code: Medicare's OPPS-vs-ASC differential, every
     hospital's price, every ASC with a published price, and the per-case shift savings."""
     svc = _svc(code)
-    state, metro, metro_ids = _area(metro)
+    state, metro, metro_ids = _pick_area(request, metro)
     d = lookup(_con(), RATES_DIR, svc["code"], svc["type"], state, svc["desc"],
                STATE["multiplier"], STATE["hospital_names"], STATE["hospital_stars"], PAYER_DIR,
                None, STATE["freestanding"], metro or None, metro_ids, None, STATE["geo"], STATE["hip_knee"])
@@ -850,7 +921,7 @@ MIN_FAC = 3   # facilities a (code, payer) cell needs before it counts toward th
 def payer_scorecard(request: Request, payer: str = "", metro: str = ""):
     """Payer scorecard: each insurer's market median as a multiple of Medicare, per procedure."""
     import statistics
-    state, metro, _ = _area(metro)
+    state, metro, _ = _pick_area(request, metro)
     sel = payer if payer in PAYER_LIST else ""
     rows = _payer_rows(state, metro)
     payers = [p for p in PAYER_LIST if any(p in r["cells"] for r in rows)]
@@ -873,10 +944,10 @@ def payer_scorecard(request: Request, payer: str = "", metro: str = ""):
 
 
 @app.get("/payers.csv")
-def payer_scorecard_csv(metro: str = ""):
+def payer_scorecard_csv(request: Request, metro: str = ""):
     import csv
     import io
-    state, metro, _ = _area(metro)
+    state, metro, _ = _pick_area(request, metro)
     rows = _payer_rows(state, metro)
     payers = [p for p in PAYER_LIST if any(p in r["cells"] for r in rows)]
     buf = io.StringIO()
@@ -912,7 +983,7 @@ def bundles(request: Request, episode: str = "", metro: str = "", mine: str = ""
     if not eps:
         return HTMLResponse("No episodes configured (config-ortho/bundles.yaml).", status_code=404)
     ep = next((e for e in eps if e["key"] == episode), eps[0])
-    state, metro, metro_ids = _area(metro)
+    state, metro, metro_ids = _pick_area(request, metro)
     mult = float(BUNDLES.get("commercial_multiplier", 1.4))
     acf = float(BUNDLES.get("anesthesia_cf", 20.3178))
     own_label = (BRAND.get("own") or {}).get("label") if OWN_IDS else ""
@@ -1162,7 +1233,7 @@ def near_map(request: Request, code: str = "", q: str = "", radius: str = "25", 
              metro: str = "", payer: str = "", ded: str = "", coins: str = ""):
     """Facilities within a radius of an address or ZIP for one procedure, on a map."""
     svc = _svc(code)
-    state, metro, _ = _area(metro)
+    state, metro, _ = _pick_area(request, metro)
     sel = payer if payer in PAYER_LIST else ""
     center, rows, err, rad, med_rate, state, moved = _near(svc, state, q, radius, sel, sort,
                                                            pinned=bool(metro))
@@ -1185,7 +1256,7 @@ def refer(request: Request, code: str = "", q: str = "", radius: str = "25", met
     """Referral finder: procedure + patient ZIP + insurance -> a short ranked list a care
     manager can act on in under a minute. Same data as /map, shaped for one decision."""
     svc = _svc(code)
-    state, metro, _ = _area(metro)
+    state, metro, _ = _pick_area(request, metro)
     sel = payer if payer in PAYER_LIST else ""
     center, rows, err, rad, med_rate, state, moved = _near(svc, state, q, radius, sel, sort,
                                                            pinned=bool(metro))
@@ -1214,13 +1285,13 @@ def methodology(request: Request):
     with open(os.path.join(CFG, "medicare.yaml"), encoding="utf-8") as f:
         med = yaml.safe_load(f) or {}
     med_sources = {s for (s,) in _con().execute("SELECT DISTINCT source FROM medicare_rates").fetchall()}
+    chrome = _chrome(request)
     return templates.TemplateResponse(request, "methodology.html", {
         "brand": BRAND, "base": BASE_URL, "nav": "method", "cov": _cov(),
-        "state_name": MARKETS[DEFAULT_STATE]["name"], "n_hosp": MARKETS[DEFAULT_STATE].get("n", 0),
         "med_year": med.get("year", 2025), "pfs_cf": med.get("pfs_conversion_factor", ""),
         "med_sources": med_sources, "has_hk": bool(STATE["hip_knee"]), "data_refreshed": _vintage(),
-        "groups": _groups(), "cat_labels": CAT_LABELS, "state_slug": MARKETS[DEFAULT_STATE]["slug"],
-        "first_metro": next((m["key"] for m in STATE["metros"]["list"] if m["state"] == DEFAULT_STATE), "")})
+        "groups": _groups(), "cat_labels": CAT_LABELS, **chrome,
+        "first_metro": next((m["key"] for m in STATE["metros"]["list"] if m["state"] == chrome["state"]), "")})
 
 
 @app.get("/sitemap.xml")
@@ -1314,7 +1385,7 @@ def email_me(request: Request, email: str = Form(""), kind: str = Form("letter")
         return PlainTextResponse("Please enter a valid email address.", status_code=400)
     if not capture.configured():
         return PlainTextResponse("Email isn't enabled on this server yet - use the download button instead.")
-    ip = request.client.host if request.client else "?"
+    ip = _client_ip(request)
     if not capture.allow(ip):
         return PlainTextResponse("Too many requests from your connection - try again in an hour.", status_code=429)
     kind = "compare" if kind == "compare" else "letter"
@@ -1379,7 +1450,7 @@ def _page(request, tpl, title, meta_desc, path, nav="", crumbs=None, ld=None, st
     graph = [g for g in ([_crumb_ld(crumbs)] if crumbs else []) + ([ld] if ld else [])]
     data = {"brand": BRAND, "base": BASE_URL, "site_host": SITE_HOST, "data_refreshed": _vintage(),
             "title": title, "meta_desc": meta_desc, "canonical": f"{BASE_URL}{path}", "nav": nav,
-            "crumbs": crumbs or [], "cov": _cov(),
+            "crumbs": crumbs or [], "cov": _cov(), **_chrome(request),
             "ld": {"@context": "https://schema.org", "@graph": graph} if graph else None}
     data.update(ctx)
     return templates.TemplateResponse(request, tpl, data, status_code=status)
@@ -1468,7 +1539,8 @@ def trust(request: Request):
     return _page(request, "trust.html", f"Trust & limits | {BRAND['short']}",
                  "No paid placement, no made-up prices: what cash, prepaid, negotiated, typical, and ask "
                  "prices mean on this site, and what they leave out.",
-                 "/trust", crumbs=[_home_crumb(), {"name": "Trust & limits"}])
+                 "/trust", crumbs=[_home_crumb(), {"name": "Trust & limits"}],
+                 cash_states=_cash_place_names())
 
 
 @app.get("/about", response_class=HTMLResponse)
@@ -1565,11 +1637,13 @@ def _services_by_category():
 @app.get("/procedures", response_class=HTMLResponse)
 def procedures(request: Request):
     _consumer_only()
-    st = DEFAULT_STATE
-    return _page(request, "procedures.html", f"All procedures with {MARKETS[st]['name']} prices | {BRAND['short']}",
-                 f"Every procedure we track with hospital and cash prices in {MARKETS[st]['name']}, by category.",
+    st = _visitor_state(request)[0]
+    names = ", ".join(s["name"] for s in _live_states()) or MARKETS[st]["name"]
+    return _page(request, "procedures.html", f"All procedures with published prices | {BRAND['short']}",
+                 f"Every procedure we track with hospital and cash prices in {names}, by category.",
                  "/procedures", nav="procedures", crumbs=[_home_crumb(), {"name": "Procedures"}],
-                 groups=_services_by_category(), state=st, state_slug=MARKETS[st]["slug"])
+                 groups=_services_by_category(), state=st, state_slug=MARKETS[st]["slug"],
+                 state_path=_state_path(st), state_name=MARKETS[st]["name"])
 
 
 @app.get("/search", response_class=HTMLResponse)
@@ -1578,8 +1652,10 @@ def search(request: Request, q: str = "", area: str = ""):
     qs = (q or "").strip()
     code = qs.upper()
     area = area if area in STATE["metros"]["ids"] else ""
+    st = _visitor_state(request)[0]
+    base = f"/{area}/procedure/" if area else f"{_state_path(st)}/procedure/"
     if code in _by_code:
-        return RedirectResponse(f"/{area}/procedure/{code}" if area else f"/procedure/{code}", status_code=302)
+        return RedirectResponse(f"{base}{code}", status_code=302)
     words = [w for w in qs.lower().replace(",", " ").split() if w]
     hits = []
     if words:
@@ -1592,13 +1668,14 @@ def search(request: Request, q: str = "", area: str = ""):
     return _page(request, "search.html", f"Search: {qs} | {BRAND['short']}" if qs else f"Search | {BRAND['short']}",
                  "Search procedures by name or CPT code.", "/search", nav="procedures", noindex=True,
                  crumbs=[_home_crumb(), {"name": "Search"}], hits=hits, search_q=qs,
-                 hit_base=f"/{area}/procedure/" if area else "/procedure/")
+                 hit_base=base)
 
 
 @app.get("/hospitals")
-def hospitals_redirect():
+def hospitals_redirect(request: Request):
     _consumer_only()
-    return RedirectResponse(f"/{MARKETS[DEFAULT_STATE]['slug']}/hospitals", status_code=301)
+    st = _visitor_state(request)[0]
+    return RedirectResponse(f"/{MARKETS[st]['slug']}/hospitals", status_code=301)
 
 
 def _state_hub(request, st):
@@ -1684,6 +1761,13 @@ import threading  # noqa: E402
 import cashpay  # noqa: E402
 
 CASH = cashpay.load(os.environ.get("CASHPAY_SEED") or os.path.join(CFG, "cashpay", "seed_providers.json"))
+
+
+def _cash_place_names():
+    """State names that actually have an independent cash-pay listing, in market order."""
+    order = [s["code"] for s in MARKETS.values()]
+    have = {p.get("state") for p in CASH["providers"]}
+    return [MARKETS[c]["name"] for c in order if c in have and c in MARKETS]
 FREESTANDING_SLUG = {}          # slug -> {name, type, city, metro, state, prices{code: price}}
 for _code, _facs in STATE["freestanding"].items():
     for _f in _facs:
@@ -1797,14 +1881,16 @@ def cash_directory(request: Request, type: str = "", city: str = "", procedure: 
     label = " ".join(x for x in (dict(f["groups"]).get(group, ""), dict(f["types"]).get(type_, ""),
                                  ("in " + dict(f["cities"])[city]) if city else "") if x)
     filtered = bool(type_ or city or group)
+    places = _cash_place_names()
+    where = "" if city or not places else " in " + (places[0] if len(places) == 1 else ", ".join(places[:-1]) + " and " + places[-1])
     return _page(request, "cash.html",
-                 f"{label + ' c' if label else 'C'}ash prices{'' if city else ' in Arizona'} from independent providers | {BRAND['short']}",
-                 "Self-pay prices that Arizona imaging centers, labs, endoscopy centers, and direct primary care "
+                 f"{label + ' c' if label else 'C'}ash prices{where} from independent providers | {BRAND['short']}",
+                 "Self-pay prices that independent imaging centers, labs, endoscopy centers, and direct primary care "
                  "practices publish themselves, with the source and date for every price. No paid placement.",
                  "/cash", nav="cash", noindex=filtered,
-                 crumbs=[_home_crumb(), _state_crumb(DEFAULT_STATE), {"name": "Cash prices"}],
+                 crumbs=[_home_crumb(), {"name": "Cash prices"}],
                  facets=f, sel={"type": type_, "city": city, "procedure": group}, rows=rows, provs=provs,
-                 meta=CASH["meta"], label=label, filtered=filtered)
+                 meta=CASH["meta"], label=label, filtered=filtered, cash_states=places)
 
 
 def _cash_profile(request, st, place, slug):
@@ -1877,6 +1963,11 @@ import community  # noqa: E402
 
 
 def _client_ip(request):
+    """Visitor address for rate limits. Behind Caddy the peer is the proxy, so prefer
+    the forwarded client; fall back to the peer so local tests still bucket per client."""
+    ip = iploc.client_ip(request.headers, request.client.host if request.client else None)
+    if ip:
+        return ip
     return request.client.host if request.client else "?"
 
 
@@ -1925,7 +2016,7 @@ async def newsletter(request: Request):
     if not capture.allow("nl:" + _client_ip(request)):
         return _page(request, "newsletter.html", "Sign up", "", "/newsletter", noindex=True, ok=False,
                      error="Too many sign-ups from your connection. Try again in an hour.", back=back, status=429)
-    community.signup(email, DEFAULT_STATE, back, _client_ip(request))
+    community.signup(email, _visitor_state(request)[0], back, _client_ip(request))
     return _page(request, "newsletter.html", f"You're on the list | {BRAND['short']}", "", "/newsletter",
                  noindex=True, ok=True, email=email, back=back)
 
@@ -1955,22 +2046,39 @@ def _cache_stamp():
 @app.middleware("http")
 async def page_cache(request: Request, call_next):
     path = request.url.path
-    if (request.method != "GET" or PAGE_CACHE_TTL <= 0 or path in _NO_CACHE
-            or path.startswith("/static") or request.headers.get("authorization")):
-        return await call_next(request)
-    key, now, stamp = (path, request.url.query), _time.time(), _cache_stamp()
+    # The homepage and the state control render the visitor's market, so two visitors
+    # in different states must not share a cached page. Static files and non-GET don't vary.
+    if request.method == "GET" and not path.startswith("/static"):
+        try:
+            _visitor_state(request)
+        except Exception:
+            pass
+    cacheable = (request.method == "GET" and PAGE_CACHE_TTL > 0 and path not in _NO_CACHE
+                 and not path.startswith("/static") and not request.headers.get("authorization"))
+    if not cacheable:
+        return _maybe_state_cookie(request, await call_next(request))
+    market, source = "", ""
+    try:
+        market, source = _visitor_state(request)
+    except Exception:
+        market, source = "", ""
+    # Source is part of the key: a cookie-chosen Arizona page and an IP-fallback Arizona
+    # page carry a different data-source, and must not be served to each other.
+    key, now, stamp = (path, request.url.query, market, source), _time.time(), _cache_stamp()
     hit = _PAGE_CACHE.get(key)
     if hit and hit[0] == stamp and now - hit[1] < PAGE_CACHE_TTL:
         _PAGE_CACHE.move_to_end(key)
-        return Response(hit[2], media_type="text/html; charset=utf-8", headers={"X-Page-Cache": "HIT"})
+        resp = Response(hit[2], media_type="text/html; charset=utf-8", headers={"X-Page-Cache": "HIT"})
+        return _maybe_state_cookie(request, resp)
     resp = await call_next(request)
     if resp.status_code != 200 or not resp.headers.get("content-type", "").startswith("text/html"):
-        return resp
+        return _maybe_state_cookie(request, resp)
     body = b"".join([chunk async for chunk in resp.body_iterator])
     _PAGE_CACHE[key] = (stamp, now, body)
     while len(_PAGE_CACHE) > PAGE_CACHE_MAX:
         _PAGE_CACHE.popitem(last=False)
-    return Response(body, media_type="text/html; charset=utf-8", headers={"X-Page-Cache": "MISS"})
+    out = Response(body, media_type="text/html; charset=utf-8", headers={"X-Page-Cache": "MISS"})
+    return _maybe_state_cookie(request, out)
 
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)

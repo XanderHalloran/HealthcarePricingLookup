@@ -44,10 +44,32 @@ the question at 1000 chars and `/eob` at a 12 MB file.
   CHS, UNM...). Known gaps: files >2 GB (UC San Diego, U of Utah 43 GB, Community Fresno, Univ.
   Hospital SA, Ascension Seton 4 GB unzipped), bot-gated hosts (Texas Health Resources, CHLA).
 
+## Visitor state from IP (no geo API key)
+- With no `?state=` and no saved choice, the home tool, search, `/hospitals`, the procedure
+  index, and the ortho area pages (when no area is chosen) open on the visitor's US state
+  **only if that state has a live partition**. Otherwise they stay on the default market.
+  Arizona keeps the bare `/procedure/<code>` URLs and every `/arizona/...` hub.
+- Order: `?state=XX` (also sets the `traq_state` cookie), then that cookie, then
+  `localStorage` key `traq_state` (the page copies it into the cookie), then the IP, then
+  the default. The state dropdown writes the cookie and localStorage, so a manual choice
+  overrides IP detection. The IP guess itself is not stored.
+- Client IP behind Caddy (subdomains A-record to the VPS, not Cloudflare): the **rightmost
+  public** address in `X-Forwarded-For`, which `reverse_proxy` appends. `X-Real-IP` is used
+  only when that header has no public address — optional `header_up X-Real-IP {remote_host}`.
+  `CF-Connecting-IP` counts only when `CF-Ray` or `CF-Visitor` is also present, so a client
+  cannot spoof a Cloudflare header on the direct path. Localhost, private, and CGNAT addresses
+  are ignored.
+- Lookup is offline: `src/geo/us_ip_states.bin` (DB-IP City Lite, CC BY 4.0). No new Python
+  packages and no request-time network call. A missing file or a bad address returns no state
+  and the page still renders. Refresh with `python tools/build_ip_states.py` and redeploy.
+  Pages that use the guess link to https://db-ip.com/ (`IP Geolocation by DB-IP`).
+- The in-app page cache key includes the resolved state, so two visitors are not served each
+  other's homepage.
+
 ## ortho.traqqit.com — second site, same codebase (added 2026-09-14)
 - **Profile switch**: `APP_CONFIG=config-ortho` (+ `BASE_URL=https://ortho.traqqit.com`) makes the
   SAME image serve the MSK site: `config-ortho/` holds its own allowlist (~80 MSK CPT/HCPCS +
-  MS-DRGs), Arizona-only hospitals/metros/geo/quality, `brand.yaml` (name/tagline; presence of this
+  MS-DRGs), its own hospitals/metros/geo/quality, `brand.yaml` (name/tagline; presence of this
   file = ortho profile: nav, hero, titles), `ipps.yaml` (MS-DRG weights x FY base rates ->
   IPPS benchmark), `asc.yaml` (Medicare ASC fee schedule -> OPPS-vs-ASC differential), and
   `freestanding.yaml` for ASCs with published prices (type: asc). The consumer site is untouched

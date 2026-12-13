@@ -1,7 +1,7 @@
 {% extends "_layout.html" %}
 {% block content %}
 <div class="hero"><h1 id="content">{% if label %}{{ label }}: cash prices{% else %}Cash prices from independent providers{% endif %}</h1>
-  <p class="sub">Self-pay prices that Arizona imaging centers, labs, endoscopy centers, and direct primary care practices post themselves. {{ provs|length }} providers, {{ rows|selectattr('price', 'ne', none)|list|length }} prices shown.</p>
+  <p class="sub">Self-pay prices that independent imaging centers, labs, endoscopy centers, and direct primary care practices post themselves{% if cash_states %} ({{ cash_states|join(', ') }}){% endif %}. {{ provs|length }} providers, {{ rows|selectattr('price', 'ne', none)|list|length }} prices shown.</p>
   <div class="tstrip"><span>✓ No paid placement: ordered by price, then data quality</span><span>✓ Source and date on every price</span></div></div>
 <form class="card filters" method="get" action="/cash">
   <label>Procedure<select name="procedure"><option value="">All</option>{% for k, v in facets.groups %}<option value="{{ k }}" {% if sel.procedure == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
