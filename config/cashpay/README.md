@@ -15,3 +15,16 @@ Rules the app enforces when showing these rows:
 
 To refresh: regenerate the JSON, drop it here, restart the app. Corrections from the review
 queue (`tools/review_queue.py`) are applied by editing this file, never automatically.
+
+Rows held back (2026-12-02 cleanup). `src/cashpay.py` recomputes this at every start and never shows these;
+nothing is deleted, they stay in `seed_providers.json` with a `needs_review` list (snapshot written by
+`python tools/flag_seed.py`) and in `load()["review"]`. Fix the row and it publishes on the next restart.
+- `blank_code` / `free_text_code`: the CPT field is empty or has no CPT/HCPCS code in it (e.g. "varies").
+  Membership fees (direct primary care) are not procedures and are exempt.
+- `no_source` / `no_date`: no source URL (row or provider page) or no `date_checked`.
+- `provider_no_address`: the provider has no street address and is not `virtual`. A provider left with no
+  publishable row gets no listing and no profile.
+- `virtual: true` (Saguaro Direct Care): telehealth across Arizona, shown as "Virtual / telehealth", exempt from the address rule.
+- Membership prices show "per month" only when the source notes say monthly; otherwise "membership, see source".
+- MDsave rows (`source_type: mdsave`) are "prepaid bundle". In `config/freestanding.yaml`, `price_kind: bundle`
+  marks the MDsave-sourced facilities so the compare tables say "prepaid bundle" instead of "cash".

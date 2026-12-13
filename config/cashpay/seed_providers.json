@@ -81,7 +81,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT with contrast (single study as listed)",
@@ -91,7 +94,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT abdomen/pelvis without contrast",
@@ -121,7 +127,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "Vascular ultrasound",
@@ -186,7 +195,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT with contrast (single study as listed)",
@@ -196,7 +208,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT abdomen/pelvis without contrast",
@@ -226,7 +241,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "Vascular ultrasound",
@@ -326,7 +344,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT with contrast (single study as listed)",
@@ -336,7 +357,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT abdomen/pelvis without contrast",
@@ -366,7 +390,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "Vascular ultrasound",
@@ -431,7 +458,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT with contrast (single study as listed)",
@@ -441,7 +471,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT abdomen/pelvis without contrast",
@@ -471,7 +504,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "Vascular ultrasound",
@@ -616,7 +652,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT with contrast (single study as listed)",
@@ -626,7 +665,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "CT abdomen/pelvis without contrast",
@@ -656,7 +698,10 @@
           "price_notes": "Self-pay rates from the chain's posted insurance/payment PDF (filename dated Feb 2025; still the live document when checked). Contrast prices are as listed on the PDF.",
           "includes": "",
           "source_url": "https://azadvancedimaging.com/wp-content/uploads/2025/02/AAI-Insurance-List-copy.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         },
         {
           "procedure_name": "Vascular ultrasound",
@@ -781,7 +826,10 @@
           "price_notes": "Special breast-imaging self-pay prices posted on the practice site. Whole-body MRI and DEXA body-composition prices may change with overhead/demand. Other exams: request self-pay pricing via the site form (no dollar amount posted). Requires a provider order.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "DEXA body composition analysis",
@@ -791,7 +839,10 @@
           "price_notes": "Special breast-imaging self-pay prices posted on the practice site. Whole-body MRI and DEXA body-composition prices may change with overhead/demand. Other exams: request self-pay pricing via the site form (no dollar amount posted). No provider order required, per the site.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Other radiology exams (non-breast)",
@@ -801,7 +852,10 @@
           "price_notes": "Site will quote self-pay pricing on request; no dollar prices posted for non-listed exams.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         }
       ]
     },
@@ -906,7 +960,10 @@
           "price_notes": "Special breast-imaging self-pay prices posted on the practice site. Whole-body MRI and DEXA body-composition prices may change with overhead/demand. Other exams: request self-pay pricing via the site form (no dollar amount posted). Requires a provider order.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "DEXA body composition analysis",
@@ -916,7 +973,10 @@
           "price_notes": "Special breast-imaging self-pay prices posted on the practice site. Whole-body MRI and DEXA body-composition prices may change with overhead/demand. Other exams: request self-pay pricing via the site form (no dollar amount posted). No provider order required, per the site.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Other radiology exams (non-breast)",
@@ -926,7 +986,10 @@
           "price_notes": "Site will quote self-pay pricing on request; no dollar prices posted for non-listed exams.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         }
       ]
     },
@@ -1031,7 +1094,10 @@
           "price_notes": "Special breast-imaging self-pay prices posted on the practice site. Whole-body MRI and DEXA body-composition prices may change with overhead/demand. Other exams: request self-pay pricing via the site form (no dollar amount posted). Requires a provider order.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "DEXA body composition analysis",
@@ -1041,7 +1107,10 @@
           "price_notes": "Special breast-imaging self-pay prices posted on the practice site. Whole-body MRI and DEXA body-composition prices may change with overhead/demand. Other exams: request self-pay pricing via the site form (no dollar amount posted). No provider order required, per the site.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Other radiology exams (non-breast)",
@@ -1051,7 +1120,10 @@
           "price_notes": "Site will quote self-pay pricing on request; no dollar prices posted for non-listed exams.",
           "includes": "",
           "source_url": "https://www.sararadiology.com/self-pay-pricing/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         }
       ]
     },
@@ -1086,7 +1158,10 @@
           "price_notes": "Self-pay prices from the practice pricing page. Physician order required. All exams read by a board-certified radiologist; site says most instances have a same-day consult and a final report within 24–48 hours.",
           "includes": "",
           "source_url": "https://www.urprecious.com/pricing.html",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Diagnostic mammogram 3D/2D with AI, bilateral",
@@ -1136,7 +1211,10 @@
           "price_notes": "Self-pay prices from the practice pricing page. Physician order required. All exams read by a board-certified radiologist; site says most instances have a same-day consult and a final report within 24–48 hours.",
           "includes": "",
           "source_url": "https://www.urprecious.com/pricing.html",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Complete abdominal ultrasound with color Doppler and shear-wave elastography",
@@ -1236,7 +1314,10 @@
           "price_notes": "Self-pay prices from the practice pricing page. Physician order required. All exams read by a board-certified radiologist; site says most instances have a same-day consult and a final report within 24–48 hours.",
           "includes": "",
           "source_url": "https://www.urprecious.com/pricing.html",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Cryoablation of breast cancer",
@@ -1246,7 +1327,10 @@
           "price_notes": "Site says cost will be discussed during consult; no dollar price posted.",
           "includes": "",
           "source_url": "https://www.urprecious.com/pricing.html",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         }
       ]
     },
@@ -1346,7 +1430,10 @@
           "price_notes": "MDsave prepaid bundle: facility/technical fee + radiologist interpretation + marketplace fee. Must purchase before care; provider will not file insurance.",
           "includes": "",
           "source_url": "https://www.mdsave.com/p/simonmed-imaging-phoenix-101-imaging-and-radiology/ct-scan-with-contrast/d580f8cc64df",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         }
       ]
     },
@@ -1556,8 +1643,15 @@
           "price_notes": "Call or chat for a cash price; no dollar amounts posted on the official site.",
           "includes": "",
           "source_url": "https://simonmed.com/patients/your-visit/faqs/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code",
+            "provider_no_address"
+          ]
         }
+      ],
+      "needs_review": [
+        "no_address"
       ]
     },
     {
@@ -1846,7 +1940,10 @@
           "price_notes": "Header starting rate on the same page; body-part rates above are more specific.",
           "includes": "",
           "source_url": "https://radiologyassist.com/facility-locations-rates/locations-by-city/mri/phoenix-az-mri/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "free_text_code"
+          ]
         }
       ]
     },
@@ -1951,7 +2048,10 @@
           "price_notes": "Quoted at visit; no dollar prices posted.",
           "includes": "",
           "source_url": "https://www.miragehealthaz.com/cash-self-pay-pricing",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         }
       ]
     },
@@ -2056,7 +2156,10 @@
           "price_notes": "Quoted at visit; no dollar prices posted.",
           "includes": "",
           "source_url": "https://www.miragehealthaz.com/cash-self-pay-pricing",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         }
       ]
     },
@@ -2106,8 +2209,14 @@
           "price_notes": "Flat program rate for Phoenix. Facility name not published on this page.",
           "includes": "All-inclusive per the page: physician, facility, sedation/anesthesia, unlimited polyp removal and biopsies, unlimited pathology, procedure reports.",
           "source_url": "https://colonoscopyassist.com/locations-by-city/colonoscopy-locations/affordable-colonoscopy-in-phoenix-az/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "provider_no_address"
+          ]
         }
+      ],
+      "needs_review": [
+        "no_address"
       ]
     },
     {
@@ -2131,7 +2240,10 @@
           "price_notes": "My Lab ReQuest direct-access testing. Arizona law: labs cannot bill health insurance for patient-ordered tests; full payment due at time of service. PDF footer: Prices subject to change. Rev. 07/06/2026. Drawn at Sonora Quest patient service centers statewide. Clearly labeled on the form as Kidney Profile (803943) $41.",
           "includes": "",
           "source_url": "https://www.sonoraquest.com/media/vfnlc4jp/my-lab-request_070626.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Basic metabolic panel (BMP)",
@@ -2181,7 +2293,10 @@
           "price_notes": "My Lab ReQuest direct-access testing. Arizona law: labs cannot bill health insurance for patient-ordered tests; full payment due at time of service. PDF footer: Prices subject to change. Rev. 07/06/2026. Drawn at Sonora Quest patient service centers statewide. Clearly labeled (804607) $82.",
           "includes": "",
           "source_url": "https://www.sonoraquest.com/media/vfnlc4jp/my-lab-request_070626.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Men's complete health profile + kidney profile",
@@ -2191,7 +2306,10 @@
           "price_notes": "My Lab ReQuest direct-access testing. Arizona law: labs cannot bill health insurance for patient-ordered tests; full payment due at time of service. PDF footer: Prices subject to change. Rev. 07/06/2026. Drawn at Sonora Quest patient service centers statewide. Clearly labeled (804605) $138.",
           "includes": "",
           "source_url": "https://www.sonoraquest.com/media/vfnlc4jp/my-lab-request_070626.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Women's complete health profile + kidney profile",
@@ -2201,7 +2319,10 @@
           "price_notes": "My Lab ReQuest direct-access testing. Arizona law: labs cannot bill health insurance for patient-ordered tests; full payment due at time of service. PDF footer: Prices subject to change. Rev. 07/06/2026. Drawn at Sonora Quest patient service centers statewide. Clearly labeled (804606) $138.",
           "includes": "",
           "source_url": "https://www.sonoraquest.com/media/vfnlc4jp/my-lab-request_070626.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Electrolyte panel",
@@ -2291,7 +2412,10 @@
           "price_notes": "My Lab ReQuest direct-access testing. Arizona law: labs cannot bill health insurance for patient-ordered tests; full payment due at time of service. PDF footer: Prices subject to change. Rev. 07/06/2026. Drawn at Sonora Quest patient service centers statewide. Clearly labeled $91.",
           "includes": "",
           "source_url": "https://www.sonoraquest.com/media/vfnlc4jp/my-lab-request_070626.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "H. pylori breath test (>3 years)",
@@ -2311,7 +2435,10 @@
           "price_notes": "My Lab ReQuest direct-access testing. Arizona law: labs cannot bill health insurance for patient-ordered tests; full payment due at time of service. PDF footer: Prices subject to change. Rev. 07/06/2026. Drawn at Sonora Quest patient service centers statewide. Clearly labeled $139.",
           "includes": "",
           "source_url": "https://www.sonoraquest.com/media/vfnlc4jp/my-lab-request_070626.pdf",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Standalone CMP or CBC",
@@ -2461,7 +2588,10 @@
           "price_notes": "Monthly, or $20/mo added to a parent's membership.",
           "includes": "",
           "source_url": "https://sozolifestylemedicine.com/memberships/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Kids access care (ages 0-11)",
@@ -2471,7 +2601,10 @@
           "price_notes": "Monthly, or $20/mo added to a parent's membership. Urgent visits / sports physicals; site says keep a pediatrician for well-child visits and vaccines.",
           "includes": "",
           "source_url": "https://sozolifestylemedicine.com/memberships/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code"
+          ]
         },
         {
           "procedure_name": "Family plan (up to 4 members)",
@@ -2561,7 +2694,10 @@
           "price_notes": "Annual. Includes unlimited home visits (within reason), no copays, 24/7 direct access.",
           "includes": "",
           "source_url": "https://drjatoidirectprimarycare.com/fee-schedule-new/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "provider_no_address"
+          ]
         },
         {
           "procedure_name": "Single person membership, monthly",
@@ -2571,7 +2707,10 @@
           "price_notes": "Monthly ($1,560/year). Same membership benefits.",
           "includes": "",
           "source_url": "https://drjatoidirectprimarycare.com/fee-schedule-new/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "provider_no_address"
+          ]
         },
         {
           "procedure_name": "Married couple/partner membership, paid annually in full",
@@ -2581,7 +2720,10 @@
           "price_notes": "Annual, two members.",
           "includes": "",
           "source_url": "https://drjatoidirectprimarycare.com/fee-schedule-new/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "provider_no_address"
+          ]
         },
         {
           "procedure_name": "Married couple/partner membership, monthly",
@@ -2591,7 +2733,10 @@
           "price_notes": "Monthly ($2,760/year).",
           "includes": "",
           "source_url": "https://drjatoidirectprimarycare.com/fee-schedule-new/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "provider_no_address"
+          ]
         },
         {
           "procedure_name": "Initial registration fee (per person)",
@@ -2601,7 +2746,11 @@
           "price_notes": "One-time. Only one fee if two people enroll at the same time.",
           "includes": "",
           "source_url": "https://drjatoidirectprimarycare.com/fee-schedule-new/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code",
+            "provider_no_address"
+          ]
         },
         {
           "procedure_name": "Single home visit, non-member",
@@ -2611,8 +2760,14 @@
           "price_notes": "Listed as a cash visit scheduled case-by-case; dollar amount did not appear in the fetched page.",
           "includes": "",
           "source_url": "https://drjatoidirectprimarycare.com/fee-schedule-new/",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "provider_no_address"
+          ]
         }
+      ],
+      "needs_review": [
+        "no_address"
       ]
     },
     {
@@ -2636,7 +2791,10 @@
           "price_notes": "Monthly. Special household pricing mentioned but not itemized. $75 one-time registration. Travel included within 10 miles; $0–$50 surcharge beyond.",
           "includes": "",
           "source_url": "https://www.blueberrydpc.com/pricing",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "provider_no_address"
+          ]
         },
         {
           "procedure_name": "Integrative medicine consult (90-120 min)",
@@ -2646,7 +2804,11 @@
           "price_notes": "Per visit.",
           "includes": "",
           "source_url": "https://www.blueberrydpc.com/pricing",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code",
+            "provider_no_address"
+          ]
         },
         {
           "procedure_name": "Other services",
@@ -2656,22 +2818,29 @@
           "price_notes": "Site: other cost will vary depending on service provided.",
           "includes": "",
           "source_url": "https://www.blueberrydpc.com/pricing",
-          "date_checked": "2026-11-15"
+          "date_checked": "2026-11-15",
+          "needs_review": [
+            "blank_code",
+            "provider_no_address"
+          ]
         }
+      ],
+      "needs_review": [
+        "no_address"
       ]
     },
     {
       "provider_name": "Saguaro Direct Care (virtual DPC, Arizona)",
       "chain": "Saguaro Direct Care",
       "type": "direct_primary_care",
-      "city": "Lake Havasu City",
+      "city": "Virtual / telehealth",
       "state": "AZ",
-      "address": "Virtual-first; primary location listed as Lake Havasu City. Site also markets Phoenix, Tucson, and Tempe.",
+      "address": "",
       "zip": "",
       "metro": "Statewide (including Phoenix and Tucson)",
       "price_page_url": "https://saguarodirectcare.com/direct-primary-care/",
       "source_type": "provider_site",
-      "notes": "Virtual-first DPC for eligible adults across Arizona. Membership covers defined primary care; labs, imaging, specialists, and emergency care are separate.",
+      "notes": "Virtual-first DPC for eligible adults across Arizona. Membership covers defined primary care; labs, imaging, specialists, and emergency care are separate. Virtual-first; no clinic visit address. Primary location listed as Lake Havasu City; site also markets Phoenix, Tucson, and Tempe.",
       "procedures": [
         {
           "procedure_name": "Direct primary care membership",
@@ -2683,7 +2852,8 @@
           "source_url": "https://saguarodirectcare.com/direct-primary-care/",
           "date_checked": "2026-11-15"
         }
-      ]
+      ],
+      "virtual": true
     }
   ]
 }

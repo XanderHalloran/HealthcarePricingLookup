@@ -226,7 +226,8 @@ def load_freestanding(path):
                 {"name": fac["name"], "type": fac.get("type", "imaging"),
                  "city": fac.get("city", ""), "price": float(price),
                  "state": str(fac.get("state", "AZ")).upper(),  # current freestanding are all AZ
-                 "metro": fac.get("metro", "phoenix")})
+                 "metro": fac.get("metro", "phoenix"),
+                 "price_kind": fac.get("price_kind", "")})
     return idx
 
 
@@ -367,7 +368,7 @@ def lookup(con, rates_dir, code, code_type, state, description="", multiplier=2.
         breakdown.append({"id": None, "name": fs["name"], "stars": None, "cash": fs["price"],
                           "median": None, "price": fs["price"], "rate_type": "cash",
                           "type": fs["type"], "city": fs.get("city", ""), "outlier": None,
-                          "source": fs.get("source", "")})
+                          "source": fs.get("source", ""), "price_kind": fs.get("price_kind", "")})
 
     # Per-facility distance (hospitals by id, freestanding by city centroid).
     if user_loc and geo:
