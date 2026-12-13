@@ -25,10 +25,10 @@ CARDS = {
         "out": "og.png",
         "bg": (22, 51, 0), "accent": (159, 232, 112), "pale": (226, 246, 213),
         "mute": (150, 170, 130), "bar": (38, 74, 12),
-        "eyebrow": "ARIZONA MEDICAL PRICE  &  BILL COACH",
-        "head": ["What should your care", "cost in Arizona?"],
-        "sub": ["Compare prices across 53 hospitals, find the fair price,",
-                "and negotiate your bill down."],
+        "eyebrow": "HOSPITAL PRICE COMPARE  &  BILL COACH",
+        "head": ["What should your care", "cost near you?"],
+        "sub": ["Compare hospital prices in your state,",
+                "then negotiate the bill down."],
         "scale": ("Medicare benchmark", "fair price", "hospital list price"),
         "domain": "healthcare.traqqit.com",
         "foot": "Free  ·  No signup  ·  Estimates only",
@@ -40,8 +40,8 @@ CARDS = {
         "mute": (130, 166, 202), "bar": (7, 40, 94),
         "eyebrow": "ORTHOPEDIC PRICE INTELLIGENCE  ·  HOPCO",
         "head": ["Where to send the patient,", "and what it will cost."],
-        "sub": ["Every published orthopedic and spine price across Arizona, Virginia, Nevada,",
-                "Michigan, Ohio and Florida — by facility, by payer, benchmarked to Medicare."],
+        "sub": ["Published orthopedic and spine prices by facility",
+                "and by payer, benchmarked to Medicare."],
         "scale": ("Medicare benchmark", "lowest nearby", "highest published"),
         "domain": "ortho.traqqit.com",
         "foot": "CMS price-transparency files  ·  Benchmarking data",
@@ -51,6 +51,8 @@ CARDS = {
 MANROPE = ("https://github.com/sharanda/manrope/raw/master/fonts/ttf/"
            "Manrope-{}.ttf")
 ARIAL = {"Bold": "C:/Windows/Fonts/arialbd.ttf", "Regular": "C:/Windows/Fonts/arial.ttf"}
+DEJAVU = {"Bold": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+          "Regular": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"}
 _cache = {}
 
 
@@ -62,7 +64,8 @@ def face(weight):
         with urllib.request.urlopen(MANROPE.format(weight), timeout=8) as r:
             _cache[weight] = r.read()
     except Exception:
-        _cache[weight] = ARIAL[weight]
+        path = ARIAL[weight] if os.path.exists(ARIAL[weight]) else DEJAVU[weight]
+        _cache[weight] = path
     return _cache[weight]
 
 

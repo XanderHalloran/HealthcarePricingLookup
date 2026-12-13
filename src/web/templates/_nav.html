@@ -18,7 +18,7 @@
     </div>
   </details>
   <a href="/methodology" {% if nav == 'method' %}class="on"{% endif %}>Methodology</a>
-  <span class="onav-note">{{ state_name or "Arizona" }} · {{ n_hosp }} facilities · CMS price-transparency files</span>
+  <span class="onav-note">{{ state_name or "your state" }} · {{ n_hosp }} facilities · CMS price-transparency files</span>
 </nav>
 <script>
   // a dropdown you cannot dismiss is a trap; <details> has no built-in light dismiss
@@ -30,4 +30,34 @@
   })(document);
 </script>
 {% else %}{% include "_header.html" %}
+{% endif %}
+<p class="geo-credit"><a href="https://db-ip.com/">IP Geolocation by DB-IP</a></p>
+{% if live_codes is defined and (nav_state is defined or state is defined) %}
+<script>
+(function () {
+  var KEY = "traq_state";
+  var current = {{ (nav_state|default(state))|tojson }};
+  var live = {{ live_codes|tojson }};
+  function setCookie(code) {
+    document.cookie = KEY + "=" + encodeURIComponent(code) + "; Path=/; Max-Age=31536000; SameSite=Lax";
+  }
+  function hasCookie() {
+    return document.cookie.split(";").some(function (p) { return p.trim().indexOf(KEY + "=") === 0; });
+  }
+  try {
+    var q = new URLSearchParams(location.search).get("state");
+    if (q) {
+      q = q.toUpperCase();
+      if (live.indexOf(q) !== -1) { localStorage.setItem(KEY, q); setCookie(q); }
+      return;
+    }
+    var saved = localStorage.getItem(KEY);
+    if (!saved || live.indexOf(saved) === -1 || saved === current || hasCookie()) return;
+    if (sessionStorage.getItem("traq_state_applied")) return;
+    sessionStorage.setItem("traq_state_applied", "1");
+    setCookie(saved);
+    location.reload();
+  } catch (e) {}
+})();
+</script>
 {% endif %}

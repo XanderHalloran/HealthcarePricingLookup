@@ -1,0 +1,6 @@
+US IP-to-state table (us_ip_states.bin.gz), built by tools/build_ip_states.py
+from the DB-IP IP to City Lite database, licensed under CC BY 4.0.
+https://db-ip.com/
+
+Pages that use the lookup include this link:
+<a href="https://db-ip.com/">IP Geolocation by DB-IP</a>

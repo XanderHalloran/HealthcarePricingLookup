@@ -5,40 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% if brand.profile == 'ortho' %}
 <title>{{ brand.name }}</title>
-<meta name="description" content="Published prices for orthopedic and spine procedures at every hospital in Arizona, Virginia, Nevada, Michigan, Ohio and Florida — by procedure, by payer, and by site of care — benchmarked to Medicare OPPS, IPPS and ASC rates. Contracting and network intelligence for HOPCo.">
+<meta name="description" content="Published prices for orthopedic and spine procedures at hospitals in {{ state_list|map(attribute='name')|join(', ') }} — by procedure, by payer, and by site of care — benchmarked to Medicare OPPS, IPPS and ASC rates. Contracting and network intelligence for HOPCo.">
 <link rel="canonical" href="{{ base }}/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ brand.name }}">
-<meta property="og:description" content="Orthopedic and spine prices across five HOPCo states by procedure, payer, and site of care, benchmarked to Medicare. Contracting and network intelligence for HOPCo.">
+<meta property="og:description" content="Orthopedic and spine prices in {{ state_list|map(attribute='name')|join(', ') }} by procedure, payer, and site of care, benchmarked to Medicare. Contracting and network intelligence for HOPCo.">
 <meta property="og:url" content="{{ base }}/">
 <meta property="og:site_name" content="{{ brand.short }}">
 <meta property="og:image" content="{{ base }}/static/og-ortho.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{{ brand.name }}: orthopedic prices across five states by procedure, payer, and site of care.">
+<meta property="og:image:alt" content="{{ brand.name }}: orthopedic prices by procedure, payer, and site of care.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ brand.name }}">
-<meta name="twitter:description" content="Orthopedic and spine prices across five HOPCo states by procedure, payer, and site of care, benchmarked to Medicare.">
+<meta name="twitter:description" content="Orthopedic and spine prices in {{ state_list|map(attribute='name')|join(', ') }} by procedure, payer, and site of care, benchmarked to Medicare.">
 <meta name="twitter:image" content="{{ base }}/static/og-ortho.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{ brand.name }}","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"{{ base }}/","description":"Orthopedic and spine procedure prices in Arizona, Virginia, Nevada, Michigan, Ohio and Florida by facility, payer, and site of care, benchmarked to Medicare."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{ brand.name }}","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"{{ base }}/","description":"Orthopedic and spine procedure prices in {{ state_list|map(attribute='name')|join(', ') }} by facility, payer, and site of care, benchmarked to Medicare."}</script>
 {% else %}
-<title>{{ state_name }} Medical Price Compare &amp; Bill Negotiation Coach — Free</title>
-<meta name="description" content="Compare hospital prices across {{ state_name }}, find the fair cash price for any procedure (MRI, CT, colonoscopy, ER, labs), and get an AI coach + appeal letter to negotiate your medical bill. Free, no signup.">
+<title>Hospital Price Compare &amp; Bill Negotiation Coach — Free</title>
+<meta name="description" content="Compare hospital prices in {{ state_list|map(attribute='name')|join(', ') }}, find the fair cash price for any procedure (MRI, CT, colonoscopy, ER, labs), and get an AI coach and appeal letter to negotiate a medical bill. Free, no signup.">
 <link rel="canonical" href="{{ base }}/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{{ state_name }} Medical Price Compare & Bill Negotiation Coach">
-<meta property="og:description" content="Find the fair price for any procedure across {{ state_name }} hospitals and negotiate your bill down — with an AI coach and a ready-to-send appeal letter. Free.">
+<meta property="og:title" content="Hospital Price Compare & Bill Negotiation Coach">
+<meta property="og:description" content="Find the fair price for any procedure in {{ state_list|map(attribute='name')|join(', ') }} and negotiate your bill down — with an AI coach and a ready-to-send appeal letter. Free.">
 <meta property="og:url" content="{{ base }}/">
 <meta property="og:site_name" content="Medical Price & Bill Coach">
 <meta property="og:image" content="{{ base }}/static/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Compare {{ state_name }} hospital prices and find the fair price for any procedure.">
+<meta property="og:image:alt" content="Compare hospital prices in your state and find the fair price for any procedure.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{{ state_name }} Medical Price Compare & Bill Negotiation Coach">
-<meta name="twitter:description" content="Compare {{ state_name }} hospital prices and negotiate your medical bill — free, no signup.">
+<meta name="twitter:title" content="Hospital Price Compare & Bill Negotiation Coach">
+<meta name="twitter:description" content="Compare hospital prices in {{ state_list|map(attribute='name')|join(', ') }} and negotiate your medical bill — free, no signup.">
 <meta name="twitter:image" content="{{ base }}/static/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{ state_name }} Medical Price & Bill Coach","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compare hospital prices across {{ state_name }} and negotiate your medical bill with an AI coach and appeal letter."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{ brand.name }}","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compare hospital prices in {{ state_list|map(attribute='name')|join(', ') }} and negotiate your medical bill with an AI coach and appeal letter."}</script>
 {% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,7 +101,8 @@
   <section class="guide" aria-labelledby="guide-h">
     <form class="card filters" action="/search" method="get" role="search" style="margin-top:4px">
       <label style="flex:1 1 260px">Procedure or CPT code<input name="q" type="search" placeholder="e.g. knee MRI, colonoscopy, 80053" required></label>
-      <label>Area<select name="area"><option value="">All {{ state_name }}</option>{% for m in metro_list %}<option value="{{ m.key }}">{{ m.label }}</option>{% endfor %}</select></label>
+      <input type="hidden" name="state" id="guide-state" value="{{ state }}">
+      <label>Area<select name="area" id="guide-area"><option value="">All {{ state_name }}</option>{% for m in metro_list %}<option value="{{ m.key }}">{{ m.label }}</option>{% endfor %}</select></label>
       <button class="btn" type="submit">Find prices</button>
     </form>
     <h2 id="guide-h" style="margin:22px 0 0">Browse {{ state_name }} prices</h2>
@@ -144,7 +145,7 @@
 
   <div class="payerbar card" role="group" aria-label="{% if brand.profile == 'ortho' %}Market filters{% else %}Refine prices for your area and plan{% endif %}">
     {% if state_list|length > 1 %}<label class="pb-lab" for="state"><b>Your state</b></label>{% endif %}
-    <select id="state" aria-label="Choose your state" onchange="onStateChange()" {% if state_list|length == 1 %}hidden{% endif %}>
+    <select id="state" aria-label="Choose your state" onchange="onStateChange()"{% if state_list|length == 1 %} hidden{% endif %} data-source="{{ state_source|default('default') }}">
       {% for s in state_list %}<option value="{{ s.code }}" {% if s.code == state %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
     </select>
     <label class="pb-lab" for="metro"><b>Area</b></label>
@@ -609,17 +610,26 @@
     const bp = $('bill-payer'); if (bp) bp.value = $('payer').value;   // keep bill form in sync
     refetchShop().then(applyDeductible);
   }
+  function rememberState(code){
+    try { localStorage.setItem('traq_state', code); } catch(e){}
+    document.cookie = 'traq_state=' + encodeURIComponent(code) + '; Path=/; Max-Age=31536000; SameSite=Lax';
+  }
   function onStateChange(){
     // Switch markets in place: rebuild the Area list for this state, reset the metro, sync every
     // hidden field + label, refetch the cards. No reload, so the two selects can never disagree.
+    // The cookie and localStorage override IP detection on the next page.
     SHOP_STATE = $('state').value; SHOP_METRO = ''; N_HOSP = MARKET_N[SHOP_STATE] || 0;
+    rememberState(SHOP_STATE);
     const name = MARKET_NAME[SHOP_STATE] || SHOP_STATE, sel = $('metro');
-    sel.innerHTML = '<option value="">All ' + name + '</option>'
+    const areaOpts = '<option value="">All ' + name + '</option>'
       + METROS.filter(m => m.state === SHOP_STATE).map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+    sel.innerHTML = areaOpts;
     sel.setAttribute('aria-label', 'Choose your area of ' + name);
+    const guide = $('guide-area'); if (guide) guide.innerHTML = areaOpts;
+    const gs = $('guide-state'); if (gs) gs.value = SHOP_STATE;
     ['state-b', 'ask-state'].forEach(id => { const e = $(id); if (e) e.value = SHOP_STATE; });
     ['bill-metro', 'ask-metro'].forEach(id => { const e = $(id); if (e) e.value = ''; });
-    const h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = 'What should your care cost in ' + name + '?';
+    if (!ORTHO) { const h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = 'What should your care cost in ' + name + '?'; }
     const mk = $('market'); if (mk) mk.textContent = (ORTHO ? '' : '📍 ') + 'All ' + name + ' — ' + N_HOSP + ' hospitals statewide';
     try { history.replaceState(null, '', '/?state=' + encodeURIComponent(SHOP_STATE)); } catch(e){}
     refetchShop().then(applyDeductible);

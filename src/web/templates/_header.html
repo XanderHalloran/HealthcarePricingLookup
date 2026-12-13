@@ -10,7 +10,14 @@
     <a href="/" {% if nav == 'home' %}class="on"{% endif %}>Compare</a>
     <a href="/procedures" {% if nav in ('procedures', 'compare', 'category') %}class="on"{% endif %}>Procedures</a>
     <a href="/cash" {% if nav == 'cash' %}class="on"{% endif %}>Cash prices</a>
-    <a href="/arizona/hospitals" {% if nav in ('hospitals', 'facility') %}class="on"{% endif %}>Hospitals</a>
+    <a href="/hospitals" {% if nav in ('hospitals', 'facility') %}class="on"{% endif %}>Hospitals</a>
+    {% if nav != 'home' and state_list is defined and state_list|length > 1 %}
+    <form class="gnav-state" method="get" action="/">
+      <select id="nav-state" name="state" aria-label="Your state" onchange="this.form.submit()">
+        {% for s in state_list %}<option value="{{ s.code }}" {% if s.code == (nav_state|default(state)) %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </form>
+    {% endif %}
     <a href="/methodology" {% if nav == 'method' %}class="on"{% endif %}>Methodology</a>
   </nav>
 </header>
