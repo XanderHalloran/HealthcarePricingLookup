@@ -168,8 +168,12 @@ def test_only_never_doubles_and_restore_from_readds_old_rows():
         res = env.run(only_state="MA", only_ids={"H1"})           # H1 is live: appending would double it
         assert res["skipped"] == ["H1"] and env.rows()["H1"] == 2 and not res["alert"]
 
+        for ds in ("hospital_rates", "payer_rates"):                  # an old dataset-dir mtime...
+            os.utime(os.path.join(env.data, ds), (nov9, nov9))
         res = env.run(only_state="MA", only_ids={"H2"}, restore_from=snap)
         assert env.rows() == {"H1": 2, "H2": 2} and env.rows("payer_rates")["H2"] > 0
+        for ds in ("hospital_rates", "payer_rates"):                  # ...is bumped, so mtime-keyed caches see it
+            assert os.path.getmtime(os.path.join(env.data, ds)) > nov9 + 86400
         assert res["carried"][0]["last_good"] == "2026-11-09" and res["alert"]
         assert env.status()["H2"]["status"] == "carried"
 

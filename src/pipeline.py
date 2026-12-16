@@ -366,6 +366,12 @@ def run_manifest(manifest, allowlist, out_dir, report_dir, raw_dir, payer_dir=No
     if carry_broke and not only_ids:
         for b in build.values():
             shutil.rmtree(b, ignore_errors=True)
+    if only_ids and (res["ok"] or res["carried"]):
+        # Appends land inside existing state=/code= dirs, which leaves the dataset dirs' own mtime
+        # alone; readers that key caches on it (the app's per-hospital stats) would stay stale.
+        for d in dirs:
+            if os.path.isdir(d):
+                os.utime(d, None)
 
     res["alert"] = bool(res["carried"] or res["missing"])
     res["swapped"] = swapped

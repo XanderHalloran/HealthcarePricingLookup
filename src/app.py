@@ -1506,8 +1506,11 @@ _HOSP_STATS = {}
 
 
 def _hosp_stats():
-    """hospital_id -> number of tracked codes it publishes a usable price for (per data stamp)."""
-    stamp = os.path.getmtime(RATES_DIR) if os.path.isdir(RATES_DIR) else 0
+    """hospital_id -> number of tracked codes it publishes a usable price for (per data stamp).
+    Keyed on _cache_stamp(), which includes the table generation: an `--only` append writes inside
+    existing code= dirs and never changes the top dir's mtime, so /data-coverage kept listing
+    restored hospitals as gaps."""
+    stamp = _cache_stamp()
     if stamp in _HOSP_STATS:
         return _HOSP_STATS[stamp]
     from pricing import rates_source
