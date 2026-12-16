@@ -73,8 +73,9 @@ def test_failed_fetch_leaves_good_cache_intact():
         with tempfile.TemporaryDirectory() as tmp:
             dest = os.path.join(tmp, "raw", "H.csv")
             fetch_mrf(url, dest)
-            srv.shutdown()                                   # host goes down
-            try:
+            srv.shutdown()                                   # host goes down...
+            srv.server_close()                               # ...and its socket with it: without this the
+            try:                                             # kernel still accepts, and urlopen sat out its 300 s timeout
                 fetch_mrf(url + "?x", dest)
             except Exception:
                 pass
