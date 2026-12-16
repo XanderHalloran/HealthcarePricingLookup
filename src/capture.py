@@ -67,6 +67,16 @@ def configured() -> bool:
     return bool(os.environ.get("SMTP_HOST") and os.environ.get("SMTP_FROM"))
 
 
+_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def plain(s, one_line=False) -> str:
+    """Text safe to put in a plain-text mail: control characters dropped (CR/LF too when it
+    goes in a header, so nothing can start a new header line), newlines/tabs kept in a body."""
+    s = _CTRL.sub("", str(s or ""))
+    return " ".join(s.split()) if one_line else s
+
+
 def send(to: str, subject: str, body: str) -> bool:
     """Send one plain-text email. False when SMTP isn't configured or the send fails."""
     if not configured():
@@ -74,8 +84,8 @@ def send(to: str, subject: str, body: str) -> bool:
     host, port = os.environ["SMTP_HOST"], int(os.environ.get("SMTP_PORT", "465"))
     user, pw, sender = os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASS"), os.environ["SMTP_FROM"]
     msg = EmailMessage()
-    msg["From"], msg["To"], msg["Subject"] = sender, to, subject
-    msg.set_content(body)
+    msg["From"], msg["To"], msg["Subject"] = sender, plain(to, True), plain(subject, True)
+    msg.set_content(plain(body))
     try:
         if port == 465:
             with smtplib.SMTP_SSL(host, port, timeout=20) as s:

@@ -1415,6 +1415,12 @@ def email_me(request: Request, email: str = Form(""), kind: str = Form("letter")
     to = capture.valid_email(email)
     if not to:
         return PlainTextResponse("Please enter a valid email address.", status_code=400)
+    # `metro` lands in the mail (area label + link), and this goes out from the fleet SMTP
+    # account to any address, so accept only a known metro key (audit HC-4: the raw value
+    # was pasted into the link, i.e. arbitrary text in mail we send).
+    metro = (metro or "").strip()
+    if metro and metro not in STATE["metros"]["ids"]:
+        return PlainTextResponse("Unknown area - pick one from the list.", status_code=400)
     if not capture.configured():
         return PlainTextResponse("Email isn't enabled on this server yet - use the download button instead.")
     ip = _client_ip(request)
@@ -1426,7 +1432,7 @@ def email_me(request: Request, email: str = Form(""), kind: str = Form("letter")
     if not any(r.get("resolved") for r in rows):
         return PlainTextResponse("Add a procedure or paste your bill first.", status_code=400)
     area = next((m["label"] for m in STATE["metros"]["list"] if m["key"] == metro), f"All {MARKETS[st]['name']}")
-    link = f"{BASE_URL}/?state={st}" + (f"&metro={metro}" if metro else "")
+    link = f"{BASE_URL}/?" + urllib.parse.urlencode({"state": st, **({"metro": metro} if metro else {})})
     if kind == "letter":
         subject = "Your negotiation letter"
         body = (build_letter(rows, st, _money_in(gfe)) + f"\n\n-\nBuilt at {link}\n"

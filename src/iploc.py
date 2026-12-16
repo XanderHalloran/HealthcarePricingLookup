@@ -1,10 +1,11 @@
 """Client IP to US state, offline.
 
 Traqqit subdomains A-record straight at the VPS, and Caddy is the only proxy in
-front of the app, so the visitor is the address Caddy appends to X-Forwarded-For
-(or X-Real-IP, if the Caddyfile sets it). Cloudflare headers are honored only
-when the request actually came through Cloudflare (CF-Ray is present); a client
-cannot spoof them on the direct-to-VPS path.
+front of the app, so the visitor is the address Caddy writes into X-Forwarded-For.
+Cloudflare headers (CF-Connecting-IP, CF-Ray) and X-Real-IP are NOT trusted: there is
+no Cloudflare in front and Caddy sets neither, so on this path they are whatever the
+client typed. Trusting CF-Connecting-IP (whenever CF-Ray was present) let anyone pick
+their "IP" and rotate past the per-IP limits on /email (audit HC-4, 2026-12-15).
 
 The lookup table is a local extract of DB-IP's IP to City Lite database
 (CC BY 4.0). There is no network call on the request path: a missing or unreadable
@@ -68,28 +69,23 @@ def _public(token):
 
 
 def client_ip(headers, peer=None):
-    """The visitor address behind Caddy (or Cloudflare, when those headers are real).
+    """The visitor address behind Caddy.
 
-    Order: CF-Connecting-IP if CF-Ray/CF-Visitor proves the hop, else the rightmost
-    public address in X-Forwarded-For (the one Caddy appended), else X-Real-IP,
-    else the TCP peer when that peer is itself public. Private, loopback, and
-    garbage values return None — never raise.
+    Caddy v2.11 with no `trusted_proxies` REPLACES any client-sent X-Forwarded-For with
+    the TCP peer it saw, so the header holds the real address; the rightmost public entry
+    is taken, which stays right if a trusted proxy ever appends instead. Then the TCP peer,
+    when that peer is itself public (no proxy, e.g. local runs). CF-Connecting-IP and
+    X-Real-IP are ignored: on the direct-to-VPS path they are client-controlled (see the
+    module docstring). Private, loopback, and garbage values return None — never raise.
     """
     def get(name):
         if headers is None:
             return ""
         return headers.get(name) or ""
 
-    if get("cf-ray") or get("cf-visitor"):
-        ip = _public(get("cf-connecting-ip").split(",")[0])
-        if ip:
-            return ip
     publics = [ip for ip in (_public(p) for p in get("x-forwarded-for").split(",")) if ip]
     if publics:
-        return publics[-1]                 # Caddy appends the TCP client; don't trust a spoofed left side
-    ip = _public(get("x-real-ip").split(",")[0])
-    if ip:
-        return ip
+        return publics[-1]                 # the address Caddy wrote; a spoofed left side never wins
     return _public(peer or "")
 
 

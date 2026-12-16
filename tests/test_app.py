@@ -257,6 +257,31 @@ def test_carried_forward_hospital_says_prices_as_of():
     assert webapp._carried() == {}
 
 
+def test_email_accepts_only_a_known_metro_and_mails_no_free_text():
+    """Audit HC-4: the raw `metro` used to go into the mailed link, i.e. arbitrary text in mail
+    sent from the fleet SMTP account to any address."""
+    spam = "phoenix\nURGENT: verify your account at http://evil.example"
+    r = client.post("/email", data={"email": "a@b.co", "kind": "compare", "codes": "73721", "state": "AZ",
+                                    "metro": spam})
+    assert r.status_code == 400
+    sent, cap = [], webapp.capture
+    saved = (cap.configured, cap.send, cap.record)
+    cap.configured = lambda: True
+    cap.send = lambda to, subject, body: sent.append((to, subject, body)) or True
+    cap.record = lambda *a, **k: 1
+    try:
+        cap._hits.clear()
+        r = client.post("/email", data={"email": "a@b.co", "kind": "compare", "codes": "73721", "state": "AZ",
+                                        "metro": "phoenix"})
+        assert r.status_code == 200 and len(sent) == 1
+        to, subject, body = sent[0]
+        assert "evil" not in body and "/?state=AZ&metro=phoenix" in body
+        assert "\n" not in subject and "\r" not in subject
+    finally:
+        cap.configured, cap.send, cap.record = saved
+        cap._hits.clear()
+
+
 def _run_all():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:

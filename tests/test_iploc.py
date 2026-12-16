@@ -15,15 +15,17 @@ import iploc  # noqa: E402
 
 
 def test_client_ip_behind_caddy_and_cloudflare():
-    # Caddy appends the TCP client. A spoofed left-hand address must not win.
+    # Caddy writes the TCP client. A spoofed left-hand address must not win.
     assert iploc.client_ip({"x-forwarded-for": "9.9.9.9, 1.2.3.4"}, "172.17.0.2") == "1.2.3.4"
     # The appended peer can be the docker bridge; skip it and keep the last public one.
     assert iploc.client_ip({"x-forwarded-for": "1.2.3.4, 10.0.0.8"}, "172.17.0.2") == "1.2.3.4"
-    # X-Real-IP only when X-Forwarded-For has nothing public.
-    assert iploc.client_ip({"x-real-ip": "8.8.8.8", "x-forwarded-for": "10.0.0.1"}, "172.17.0.2") == "8.8.8.8"
-    # Cloudflare only when the request actually carries a CF hop header.
+    # X-Real-IP is client-controlled here (Caddy doesn't set it): never trusted.
+    assert iploc.client_ip({"x-real-ip": "8.8.8.8", "x-forwarded-for": "10.0.0.1"}, "172.17.0.2") is None
+    # No Cloudflare in front, so CF headers are client-typed too (audit HC-4): a forged
+    # CF-Ray + CF-Connecting-IP must neither pick the address nor rotate the rate limit.
     assert iploc.client_ip({"cf-connecting-ip": "8.8.4.4", "cf-ray": "abc",
-                            "x-forwarded-for": "1.2.3.4"}) == "8.8.4.4"
+                            "x-forwarded-for": "1.2.3.4"}) == "1.2.3.4"
+    assert iploc.client_ip({"cf-connecting-ip": "8.8.4.4", "cf-ray": "abc"}, "172.17.0.2") is None
     assert iploc.client_ip({"cf-connecting-ip": "8.8.4.4", "x-forwarded-for": "1.2.3.4"}) == "1.2.3.4"
     assert iploc.client_ip({}, "127.0.0.1") is None
     assert iploc.client_ip({"x-forwarded-for": "not-an-ip, 192.168.1.9"}, "testclient") is None

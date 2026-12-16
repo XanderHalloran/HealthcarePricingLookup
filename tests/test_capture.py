@@ -47,6 +47,11 @@ def test_compare_summary_lists_hospitals_and_disclaimer():
     assert "Cheap Hosp" in txt and "gross charge" in txt and "not a guarantee" in txt and "https://x/?state=AZ" in txt
 
 
+def test_plain_strips_control_characters_and_header_newlines():
+    assert capture.plain("Your comparison\r\nBcc: x@y.co", one_line=True) == "Your comparison Bcc: x@y.co"
+    assert capture.plain("line 1\nline 2\x00\x1b[31m\tend") == "line 1\nline 2[31m\tend"
+
+
 def _run_all():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:
