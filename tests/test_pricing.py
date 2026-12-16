@@ -99,6 +99,19 @@ def test_hospital_breakdown_lists_per_hospital_cheapest_first():
                    {"H1": "General Hospital"}, {"H1": 4})
         assert r["hospitals"][0]["name"] == "General Hospital"
         assert r["hospitals"][0]["stars"] == 4
+        assert r["hospitals"][0]["asof"] is None             # fresh data: no "prices as of" note
+
+
+def test_carried_forward_hospital_rows_carry_their_last_good_date():
+    import pricing
+    with tempfile.TemporaryDirectory() as tmp:
+        con, rates, pay = _setup(tmp)
+        pricing.set_asof({"H1": "Nov 9, 2026"})
+        try:
+            r = lookup(con, rates, "73721", "CPT", "MA", "MRI", 2.0, {"H1": "General Hospital"})
+            assert r["hospitals"][0]["asof"] == "Nov 9, 2026"
+        finally:
+            pricing.set_asof({})
 
 
 def test_payer_aware_breakdown_and_lookup():

@@ -62,6 +62,17 @@ def set_rate_tables(tables):
     _RATE_TABLES = dict(tables)
 
 
+# hospital_id -> "Nov 9, 2026" for hospitals on CARRIED-FORWARD prices: their newest file failed
+# at the last rebuild, so the pipeline kept their last good rows. Set by the app from
+# data/hospital_status.json; each facility row carries it as `asof` ("prices as of ...").
+_ASOF = {}
+
+
+def set_asof(m):
+    global _ASOF
+    _ASOF = dict(m)
+
+
 def rates_source(out_dir):
     """The loaded table for a dataset dir, else the parquet glob (ingest, tests, CLI)."""
     t = _RATE_TABLES.get(os.path.normpath(out_dir))
@@ -338,7 +349,7 @@ def lookup(con, rates_dir, code, code_type, state, description="", multiplier=2.
                   "name": names.get(h["hospital_id"], h["hospital_id"]),
                   "stars": stars.get(h["hospital_id"]), "hip_knee": hk.get(h["hospital_id"]),
                   "cash": h["cash"], "median": h["median"], "price": h["price"],
-                  "rate_type": h["rate_type"], "type": "hospital"}
+                  "rate_type": h["rate_type"], "type": "hospital", "asof": _ASOF.get(h["hospital_id"])}
                  for h in get_hospital_breakdown(con, rates_dir, code, state, payer, payer_dir)]
     if metro_ids is not None:                   # restrict to one metro for apples-to-apples
         breakdown = [b for b in breakdown if b["id"] in metro_ids]

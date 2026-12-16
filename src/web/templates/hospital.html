@@ -1,7 +1,8 @@
 {% extends "_layout.html" %}
 {% block content %}
 <div class="hero"><h1 id="content">{{ name }}</h1>
-  <p class="sub">Hospital · {{ m.label }}{% if stars %} · CMS {{ stars }}★{% endif %} · prices for {{ items|length }} tracked procedures from its {{ data_refreshed }} file</p></div>
+  <p class="sub">Hospital · {{ m.label }}{% if stars %} · CMS {{ stars }}★{% endif %} · prices for {{ items|length }} tracked procedures from its {{ asof or data_refreshed }} file</p></div>
+{% if asof %}<div class="note"><b>Prices as of {{ asof }}.</b> This hospital's newest price file couldn't be downloaded or read at our {{ data_refreshed }} rebuild, so these are its last good published prices. They update automatically once the file works again.</div>{% endif %}
 <div class="card">
   <input id="hq" type="search" placeholder="Filter procedures (name or code)" aria-label="Filter procedures" style="width:100%;max-width:360px;border:1px solid var(--line);border-radius:9999px;padding:8px 14px;font:inherit">
   <div style="overflow-x:auto;margin-top:10px"><table class="ptable" id="ht">
@@ -15,7 +16,7 @@
   </table></div>
 </div>
 <div class="prose">
-  <p class="refreshed">Source: this hospital's CMS machine-readable price file{% if mrf %} (<a href="{{ mrf }}" rel="nofollow noopener">file link</a>){% endif %}{% if ccn %}, CMS certification number {{ ccn }}{% endif %}, as of our {{ data_refreshed }} rebuild. "Cash" is the hospital's published discounted cash price; where none is published we show the median negotiated (insurer) rate, labeled. Negotiated range = lowest to highest insurer rate in the file. Facility fee only; physician fees are often billed separately.</p>
+  <p class="refreshed">Source: this hospital's CMS machine-readable price file{% if mrf %} (<a href="{{ mrf }}" rel="nofollow noopener">file link</a>){% endif %}{% if ccn %}, CMS certification number {{ ccn }}{% endif %}, as of {% if asof %}its last good file ({{ asof }}){% else %}our {{ data_refreshed }} rebuild{% endif %}. "Cash" is the hospital's published discounted cash price; where none is published we show the median negotiated (insurer) rate, labeled. Negotiated range = lowest to highest insurer rate in the file. Facility fee only; physician fees are often billed separately.</p>
 </div>
 {% endblock %}
 {% block scripts %}<script>

@@ -140,7 +140,7 @@
     <div class="opt {{ 'own' if own_ids and h.id in own_ids }}">
       <div class="rk">{{ loop.index }}</div>
       <div>
-        <h3>{{ h.name }}</h3>
+        <h3>{{ h.name }}</h3>{% if h.asof %}<span class="kind" title="This facility's newest price file couldn't be read at our last refresh, so this is its last good published price.">prices as of {{ h.asof }}</span>{% endif %}
         <div class="meta">
           {% if h.contact and h.contact.address %}{{ h.contact.address }}, {{ h.contact.city }} {{ h.contact.zip }}<br>{% endif %}
           {% if h.contact and h.contact.phone %}<a href="tel:{{ h.contact.phone | replace('(','') | replace(')','') | replace(' ','') | replace('-','') }}">{{ h.contact.phone }}</a> · {% endif %}

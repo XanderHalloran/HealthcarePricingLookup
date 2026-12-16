@@ -144,7 +144,7 @@ _TLS = threading.local()
 # query held 1.5-2 GB (DuckDB file cache + per-scan readers) and cost ~0.3 s a page. The rows fit
 # in a few MB, so load them into tables and swap in a fresh copy when the files change.
 import time
-from pricing import set_rate_tables, _parquet_on_disk
+from pricing import set_rate_tables, set_asof, _parquet_on_disk
 from ingest import rates_source as _parquet_source
 
 _TBL_LOCK = threading.Lock()
@@ -225,11 +225,43 @@ with _TBL_LOCK:
 _TBL["checked"] = time.monotonic()
 
 
+# ---------- Carried-forward hospitals: "prices as of <last good date>" ----------
+# When a hospital's newest file fails, the pipeline keeps its previous rows and records the date of
+# its last good ingest in data/hospital_status.json. Re-read only when that file changes (a stat
+# per call); pricing.lookup tags those hospitals' rows with `asof`.
+STATUS_PATH = os.path.join(ROOT, "data", "hospital_status.json")
+_ASOF = {"mtime": None, "map": {}}
+
+
+def _carried():
+    """{hospital_id: 'Nov 9, 2026'} for hospitals currently shown with carried-forward prices."""
+    import datetime
+    try:
+        m = os.path.getmtime(STATUS_PATH)
+    except OSError:
+        m = None
+    if m != _ASOF["mtime"]:
+        out = {}
+        try:
+            with open(STATUS_PATH, encoding="utf-8") as f:
+                hs = (json.load(f) or {}).get("hospitals") or {}
+            for hid, h in hs.items():
+                if h.get("status") == "carried" and h.get("last_good"):
+                    d = datetime.date.fromisoformat(h["last_good"])
+                    out[hid] = f"{d:%b} {d.day}, {d.year}"
+        except (OSError, ValueError, AttributeError, TypeError):
+            out = {}
+        set_asof(out)
+        _ASOF.update(mtime=m, map=out)
+    return _ASOF["map"]
+
+
 def _con():
     """Per-thread DuckDB handle. FastAPI runs sync routes in a threadpool, and one
     shared DuckDBPyConnection is not thread-safe: concurrent requests read each
     other's result sets. cursor() opens a new connection to the same in-memory DB."""
     _maybe_refresh_tables()
+    _carried()
     c = getattr(_TLS, "con", None)
     if c is None:
         c = _TLS.con = STATE["con_base"].cursor()
@@ -1606,10 +1638,13 @@ def data_coverage(request: Request):
     cov = _cov()
     stats = _hosp_stats()
     gaps = {s["code"]: [h for h in _state_hospitals(s["code"]) if not stats.get(h["id"])] for s in cov["states"]}
+    asof = _carried()
+    carried = {s["code"]: [(h["name"], asof[h["id"]]) for h in _state_hospitals(s["code"]) if h["id"] in asof]
+               for s in cov["states"]}
     return _page(request, "data_coverage.html", f"Data coverage | {BRAND['short']}",
                  "Hospitals and independent facilities with prices, codes tracked, price rows, insurers, "
                  "and the last rebuild date, state by state.", "/data-coverage",
-                 crumbs=[_home_crumb(), {"name": "Data coverage"}], gaps=gaps)
+                 crumbs=[_home_crumb(), {"name": "Data coverage"}], gaps=gaps, carried=carried)
 
 
 @app.get("/corrections", response_class=HTMLResponse)
@@ -1955,7 +1990,8 @@ def hospital_profile(request: Request, state_slug: str, metro: str, slug: str):
                  crumbs=[_home_crumb(), _state_crumb(st), {"name": m["label"], "url": f"/{MARKETS[st]['slug']}/{metro}"},
                          {"name": "Hospitals", "url": f"/{MARKETS[st]['slug']}/hospitals"}, {"name": name}],
                  hid=hid, name=name, m=m, items=items, stars=STATE["hospital_stars"].get(hid),
-                 mrf=HOSP_URL.get(hid, ""), ccn=HOSP_CCN.get(hid, ""), cat_labels=dict((c[0], c[1]) for c in hubs.CATEGORIES))
+                 mrf=HOSP_URL.get(hid, ""), ccn=HOSP_CCN.get(hid, ""), cat_labels=dict((c[0], c[1]) for c in hubs.CATEGORIES),
+                 asof=_carried().get(hid))
 
 
 # ---------- Review queue + newsletter (local SQLite only; nothing auto-publishes) ----------
@@ -2039,8 +2075,10 @@ _PAGE_CACHE: "OrderedDict[tuple, tuple]" = OrderedDict()
 def _cache_stamp():
     """Key for the page cache and the result/catalog memos: the dataset swap (top dir mtime)
     plus the rate-table generation, so cached pages drop when the tables are rebuilt. Not
-    named _data_stamp: that is the table loader's own (fuller) change detector."""
-    return (os.path.getmtime(RATES_DIR) if os.path.isdir(RATES_DIR) else 0, _TBL["gen"])
+    named _data_stamp: that is the table loader's own (fuller) change detector. The hospital
+    status file is in it too, so a "prices as of" note never sticks to a cached page."""
+    _carried()
+    return (os.path.getmtime(RATES_DIR) if os.path.isdir(RATES_DIR) else 0, _TBL["gen"], _ASOF["mtime"])
 
 
 @app.middleware("http")

@@ -177,7 +177,7 @@
       {% for h in rows %}
       <article class="rf{{ ' own' if own_ids and h.id in own_ids }}" id="rf{{ loop.index }}" data-i="{{ loop.index }}" tabindex="0">
         <div class="rf-rk">{{ loop.index }}</div>
-        <div class="rf-n">{{ h.name }}</div>
+        <div class="rf-n">{{ h.name }}{% if h.asof %} <span class="kind" title="This facility's newest price file couldn't be read at our last refresh, so this is its last good published price.">prices as of {{ h.asof }}</span>{% endif %}</div>
         <div class="rf-money">
           {% if h.patient is not none and h.outlier != 'high' %}
             <span class="k">Patient pays approx.</span><b>${{ '{:,.0f}'.format(h.patient) }}</b>
@@ -241,7 +241,7 @@
       {% for h in rows %}
         <tr class="{{ 'best' if h.cheapest and rows|length > 1 }}">
           <td>{{ loop.index }}</td>
-          <td>{{ h.name }}{% if own_ids and h.id in own_ids %} <span class="badge own">{{ brand.own.label }}</span>{% endif %}</td>
+          <td>{{ h.name }}{% if own_ids and h.id in own_ids %} <span class="badge own">{{ brand.own.label }}</span>{% endif %}{% if h.asof %} <span class="kind">prices as of {{ h.asof }}</span>{% endif %}</td>
           <td class="mute">{{ h.contact.phone if h.contact and h.contact.phone else '—' }}</td>
           <td class="r">{{ h.distance }} mi</td>
           <td class="r"><b>{% if h.price is not none %}${{ '{:,.0f}'.format(h.price) }}{% else %}—{% endif %}</b>

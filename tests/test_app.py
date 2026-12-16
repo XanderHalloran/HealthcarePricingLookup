@@ -235,6 +235,28 @@ def test_email_capture_is_optional_and_validates():
     assert "Download letter" in client.post("/analyze", data={"codes": "73721 MRI 2400.00", "state": "AZ"}).text
 
 
+def test_carried_forward_hospital_says_prices_as_of():
+    """A hospital whose newest file failed keeps its rows (pipeline carry-forward); its pages
+    must say how old they are instead of passing them off as this week's."""
+    import json
+    import tempfile
+    stats = webapp._hosp_stats()
+    hid = next(h for h, s in webapp.HOSP_STATE.items() if s == "AZ" and stats.get(h) and webapp._hosp_url(h))
+    saved = webapp.STATUS_PATH
+    with tempfile.TemporaryDirectory() as tmp:
+        webapp.STATUS_PATH = os.path.join(tmp, "hospital_status.json")
+        with open(webapp.STATUS_PATH, "w", encoding="utf-8") as f:
+            json.dump({"hospitals": {hid: {"state": "AZ", "status": "carried", "last_good": "2026-11-09"}}}, f)
+        try:
+            page = client.get(webapp._hosp_url(hid))
+            assert page.status_code == 200 and "Prices as of Nov 9, 2026" in page.text
+            assert "prices as of Nov 9, 2026" in client.get("/data-coverage").text
+        finally:
+            webapp.STATUS_PATH = saved
+            webapp._carried()                       # the file is gone -> back to no notes
+    assert webapp._carried() == {}
+
+
 def _run_all():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:

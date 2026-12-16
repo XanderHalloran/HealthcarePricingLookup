@@ -20,6 +20,10 @@
   <ul>
     <li>Ambulatory surgery centers, physician offices, labs, and independent imaging centers don't have to publish price files. We list the ones that publish prices themselves, checked by hand.</li>
     <li>Codes outside the {{ cov.codes }} tracked procedures are dropped from hospital files for now.</li>
+  {% for code, rows in carried.items() %}{% if rows %}
+    <li>{{ rows|length }} {{ code }} {{ 'hospital is' if rows|length == 1 else 'hospitals are' }} shown with {{ 'its' if rows|length == 1 else 'their' }} last good prices because the newest file couldn't be downloaded or read:
+      {% for name, asof in rows %}{{ name }} (prices as of {{ asof }}){% if not loop.last %}; {% endif %}{% endfor %}.</li>
+  {% endif %}{% endfor %}
   {% for code, rows in gaps.items() %}{% if rows %}
     <li>{{ rows|length }} configured {{ code }} {{ 'hospital has' if rows|length == 1 else 'hospitals have' }} no usable prices in this rebuild (file missing, unreadable, or without tracked codes):
       {% for h in rows %}{{ h.name }}{% if not loop.last %}; {% endif %}{% endfor %}.</li>
