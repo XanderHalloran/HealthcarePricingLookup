@@ -1,13 +1,18 @@
 # Deployment — healthcare.traqqit.com
 
-## Enabling the AI features (one key turns on both)
+## Enabling the AI features (one key gates both)
 `ANTHROPIC_API_KEY` gates two features; without it both return a graceful "not enabled"
 notice and nothing else breaks:
 - **AI negotiation coach** (`/ask`, `src/assistant.py`) — answers free-text questions
   grounded in the analyzed bill using **Claude Fable 5** (`claude-fable-5`) with an Opus 4.8
   server-side refusal-fallback, and a minimal-call retry if the SDK/params drift.
+  **Not shown on the site since 2026-12-24**: the "Ask about this bill" panel and every
+  mention of an AI coach were removed (the key was never set). Only the `/ask` route
+  remains; setting the key does NOT bring the panel back. Re-adding it is template work
+  (see git history of `index.html`).
 - **Bill-photo / EOB OCR** (`/eob`) — OCRs a bill photo or PDF (`claude-haiku-4-5`) to
-  pre-fill the bill textarea.
+  pre-fill the bill textarea. The "📷 Upload bill / EOB" button renders only when the key
+  is set (`ai_on` in `_ctx`).
 
 To turn them on:
 ```
@@ -155,7 +160,7 @@ the question at 1000 chars and `/eob` at a 12 MB file.
   static file via the `/static` StaticFiles mount; no runtime Pillow). Regenerate after a copy
   change: `python tools/make_og.py`. Same card on home + every procedure page.
 - **Landing-page quality** (for Google Ads): home hero has a trust strip (free/no-signup/
-  official-data/AI-coach) + a 3-step "how it works" section (`.how`) above the tool.
+  official-data/appeal letter) + a 3-step "how it works" section (`.how`) above the tool.
 
 ## Distance + outlier handling (added 2026-07-28)
 - **Distance/#2**: `config/geo.yaml` = per-hospital city-centroid `[lat,lon]`. `/card?...&lat=&lon=`

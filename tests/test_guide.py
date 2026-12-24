@@ -118,6 +118,25 @@ def test_home_is_a_clickable_price_guide():
     assert "No paid placement" in t and "Negotiation Coach" in t        # bill tools still there
 
 
+def test_home_has_one_top_search_and_no_ai_coach_claim():
+    """2026-12-24 (Alex): the AI coach is off (no API key), so nothing may advertise it, and the
+    home page showed the same procedure/CPT search twice at the top (header + hero)."""
+    t = client.get("/").text
+    assert 'class="gnav"' in t and 'class="gnav-search"' not in t        # header kept, its search dropped
+    assert t.count('action="/search"') == 1 and 'name="area"' in t       # the hero search (with Area) stays
+    assert 'id="svc-search"' in t                                        # the compare tool's picker stays
+    low = t.lower()
+    assert "ai coach" not in low and "ai negotiation" not in low and "askcoach" not in low and "/ask'" not in low
+    for path in ("/phoenix/procedure/73721", "/procedures", "/search"):
+        assert 'class="gnav-search"' in client.get(path).text, path      # other pages keep the header search
+    assert "ai negotiation coach" not in client.get("/phoenix/procedure/73721").text.lower()
+    bill = client.post("/analyze", data={"codes": "73721 MRI $2,400", "state": "AZ"}).text
+    assert 'class="gnav-search"' in bill                                 # no hero search on results, header stays
+    assert "Ask about this bill" not in bill and 'id="letter-codes"' in bill and 'id="letter-gfe"' in bill
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        assert "Upload bill / EOB" not in bill                           # photo reading is off without the key
+
+
 def test_category_hubs_match_procedure_numbers():
     r = client.get("/arizona/phoenix/mri")
     assert r.status_code == 200 and "/arizona/phoenix/mri-brain" in r.text

@@ -401,6 +401,8 @@ def _ctx(rows, codes, state, mode, payer="", gfe=None, metro=""):
             "state_path": _state_path(state), "n_hosp": MARKETS[state].get("n", 0),
             "promoted": [m for m in metros if m["promote"]][:2],
             "capture_on": capture.configured(), "brand": BRAND, "base": BASE_URL, "own_ids": OWN_IDS,
+            # bill-photo reading (/eob) needs the key; without it the upload button is hidden
+            "ai_on": bool(os.environ.get("ANTHROPIC_API_KEY")),
             # every live metro + per-state counts, so the Area list switches client-side (no reload)
             "all_metros": [{"key": m["key"], "label": m["label"], "state": m["state"]}
                            for m in STATE["metros"]["list"] if m["state"] in {x["code"] for x in _live_states()}],

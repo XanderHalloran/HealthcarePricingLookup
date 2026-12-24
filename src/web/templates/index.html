@@ -23,11 +23,11 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{ brand.name }}","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"{{ base }}/","description":"Orthopedic and spine procedure prices in {{ state_list|map(attribute='name')|join(', ') }} by facility, payer, and site of care, benchmarked to Medicare."}</script>
 {% else %}
 <title>Hospital Price Compare &amp; Bill Negotiation Coach — Free</title>
-<meta name="description" content="Compare hospital prices in {{ state_list|map(attribute='name')|join(', ') }}, find the fair cash price for any procedure (MRI, CT, colonoscopy, ER, labs), and get an AI coach and appeal letter to negotiate a medical bill. Free, no signup.">
+<meta name="description" content="Compare hospital prices in {{ state_list|map(attribute='name')|join(', ') }}, find the fair cash price for any procedure (MRI, CT, colonoscopy, ER, labs), and get the numbers, scripts and appeal letter to negotiate a medical bill. Free, no signup.">
 <link rel="canonical" href="{{ base }}/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hospital Price Compare & Bill Negotiation Coach">
-<meta property="og:description" content="Find the fair price for any procedure in {{ state_list|map(attribute='name')|join(', ') }} and negotiate your bill down — with an AI coach and a ready-to-send appeal letter. Free.">
+<meta property="og:description" content="Find the fair price for any procedure in {{ state_list|map(attribute='name')|join(', ') }} and negotiate your bill down — with the numbers to cite and a ready-to-send appeal letter. Free.">
 <meta property="og:url" content="{{ base }}/">
 <meta property="og:site_name" content="Medical Price & Bill Coach">
 <meta property="og:image" content="{{ base }}/static/og.png">
@@ -38,7 +38,7 @@
 <meta name="twitter:title" content="Hospital Price Compare & Bill Negotiation Coach">
 <meta name="twitter:description" content="Compare hospital prices in {{ state_list|map(attribute='name')|join(', ') }} and negotiate your medical bill — free, no signup.">
 <meta name="twitter:image" content="{{ base }}/static/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{ brand.name }}","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compare hospital prices in {{ state_list|map(attribute='name')|join(', ') }} and negotiate your medical bill with an AI coach and appeal letter."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{ brand.name }}","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compare hospital prices in {{ state_list|map(attribute='name')|join(', ') }} and negotiate your medical bill with negotiation scripts and an appeal letter."}</script>
 {% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,7 +69,7 @@
     <p class="sub">{{ brand.tagline }} {{ brand.audience }}</p>
     {% else %}
     <h1 id="content">What should your care cost in {{ state_name }}?</h1>
-    <p class="sub">Compare hospital prices near you and negotiate your bill — with an AI coach and a ready-to-send appeal letter.</p>
+    <p class="sub">Compare hospital prices near you and negotiate your bill — with the numbers to cite and a ready-to-send appeal letter.</p>
     {% endif %}
     {% set _ml = (metro_list|selectattr('key','equalto',metro)|list) %}
     <span class="market" id="market">{% if brand.profile != 'ortho' %}📍 {% endif %}{{ _ml[0].label if _ml else 'All ' ~ state_name }} — {{ n_hosp }} hospitals statewide</span>
@@ -82,7 +82,7 @@
       <span>🔒 Free &amp; no signup</span>
       <span>🏥 {{ n_hosp }} {{ state_name }} hospitals</span>
       <span>📊 Official CMS + hospital price files</span>
-      <span>💬 AI negotiation coach</span>
+      <span>📝 Free appeal letter</span>
       {% endif %}
     </div>
     {% if brand.profile == 'ortho' %}
@@ -127,7 +127,7 @@
     <div class="how-step"><span class="how-n">2</span><div><b>See the fair price near you</b>
       <p>Compare every local hospital against the Medicare benchmark — pick your metro for an apples-to-apples view.</p></div></div>
     <div class="how-step"><span class="how-n">3</span><div><b>Negotiate it down</b>
-      <p>Get the exact numbers to cite, a ready-to-send appeal letter, and an AI coach for your situation.</p></div></div>
+      <p>Get the exact numbers to cite, negotiation scripts, and a ready-to-send appeal letter.</p></div></div>
   </div>
   {% endif %}
 
@@ -223,7 +223,8 @@
                  <input type="text" id="gfe" name="gfe" size="10" value="{{ gfe }}" placeholder="$3,500" inputmode="numeric" aria-label="Good-faith estimate total in dollars, if you got one"></div>
             <button class="btn btn-primary" type="submit">{% if brand.profile == 'ortho' %}Price these codes{% else %}Analyze my bill{% endif %}</button>
             <input type="file" id="eobfile" accept="image/*,application/pdf" style="display:none" onchange="uploadEob()">
-            {% if brand.profile != 'ortho' %}<button class="btn btn-ghost" type="button" onclick="document.getElementById('eobfile').click()">📷 Upload bill / EOB</button>{% endif %}
+            {# photo reading needs ANTHROPIC_API_KEY; without it the button could only say "not enabled" #}
+            {% if brand.profile != 'ortho' and ai_on %}<button class="btn btn-ghost" type="button" onclick="document.getElementById('eobfile').click()">📷 Upload bill / EOB</button>{% endif %}
             <button class="btn btn-ghost" type="button" onclick="loadExample()">Load example</button>
           </div>
         </form>
@@ -269,28 +270,11 @@
 
         {% if rows and brand.profile != 'ortho' %}
           <form class="card" method="post" action="/letter" style="margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-            <input type="hidden" name="codes" value="{{ codes }}"><input type="hidden" name="state" value="{{ state }}"><input type="hidden" name="gfe" value="{{ gfe }}">
+            <input type="hidden" name="codes" id="letter-codes" value="{{ codes }}"><input type="hidden" name="state" value="{{ state }}"><input type="hidden" name="gfe" id="letter-gfe" value="{{ gfe }}">
             <div style="flex:1;min-width:200px"><b>Negotiation letter</b><div style="color:var(--body);font-size:14px">A ready-to-send appeal with these numbers + your rights.</div></div>
             <button class="btn btn-primary" type="submit">⬇ Download letter</button>
           </form>
           {{ capture('letter', 'letter') }}
-
-          <div class="card coach" style="margin-top:16px">
-            <input type="hidden" id="ask-codes" value="{{ codes }}"><input type="hidden" id="ask-state" value="{{ state }}"><input type="hidden" id="ask-payer" value="{{ payer }}"><input type="hidden" id="ask-gfe" value="{{ gfe }}"><input type="hidden" id="ask-metro" value="{{ metro }}">
-            <b>💬 Ask about this bill</b>
-            <div style="color:var(--body);font-size:14px;margin:4px 0 10px">An AI coach answers using the numbers above — the specifics of <em>your</em> bill, not generic advice.</div>
-            <div class="actions" style="margin-top:0">
-              <input type="text" id="askq" placeholder="e.g. What should my opening offer be?" maxlength="1000" style="flex:1;min-width:220px"
-                     onkeydown="if(event.key==='Enter'){event.preventDefault();askCoach()}">
-              <button class="btn btn-primary" type="button" onclick="askCoach()">Ask</button>
-            </div>
-            <div class="ask-chips">
-              <button type="button" class="chip" onclick="askCoach('What should my opening offer be, and exactly what do I say on the phone?')">Opening-offer script</button>
-              <button type="button" class="chip" onclick="askCoach('What do I say if they refuse to lower the bill?')">If they refuse</button>
-              <button type="button" class="chip" onclick="askCoach('Which of these charges look the most overpriced, and why?')">Most overpriced?</button>
-            </div>
-            <div id="ask-out"></div>
-          </div>
 
           {# Charity care surfaced as a recommended NEXT STEP after analysis — often a bigger
              lever than negotiating (can zero out the bill). Client-side FPL estimate. #}
@@ -569,9 +553,9 @@
     fd.append('email', box.querySelector('input[name=email]').value);
     fd.append('kind', kind);
     fd.append('optin', box.querySelector('input[name=optin]').checked ? 'on' : '');
-    fd.append('codes', kind === 'compare' ? [...added].join('\n') : ($('ask-codes') ? $('ask-codes').value : $('codes').value));
+    fd.append('codes', kind === 'compare' ? [...added].join('\n') : ($('letter-codes') ? $('letter-codes').value : $('codes').value));
     fd.append('state', SHOP_STATE); fd.append('metro', SHOP_METRO); fd.append('payer', $('payer').value);
-    fd.append('gfe', $('ask-gfe') ? $('ask-gfe').value : '');
+    fd.append('gfe', $('letter-gfe') ? $('letter-gfe').value : '');
     btn.disabled = true; out.textContent = 'Sending…';
     try {
       const r = await fetch('/email', { method: 'POST', body: fd });
@@ -627,8 +611,8 @@
     sel.setAttribute('aria-label', 'Choose your area of ' + name);
     const guide = $('guide-area'); if (guide) guide.innerHTML = areaOpts;
     const gs = $('guide-state'); if (gs) gs.value = SHOP_STATE;
-    ['state-b', 'ask-state'].forEach(id => { const e = $(id); if (e) e.value = SHOP_STATE; });
-    ['bill-metro', 'ask-metro'].forEach(id => { const e = $(id); if (e) e.value = ''; });
+    const sb = $('state-b'); if (sb) sb.value = SHOP_STATE;
+    const bm = $('bill-metro'); if (bm) bm.value = '';
     if (!ORTHO) { const h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = 'What should your care cost in ' + name + '?'; }
     const mk = $('market'); if (mk) mk.textContent = (ORTHO ? '' : '📍 ') + 'All ' + name + ' — ' + N_HOSP + ' hospitals statewide';
     try { history.replaceState(null, '', '/?state=' + encodeURIComponent(SHOP_STATE)); } catch(e){}
@@ -638,7 +622,7 @@
     SHOP_METRO = $('metro').value;
     const sel = $('metro'), label = sel.options[sel.selectedIndex].text;
     const mk = $('market'); if (mk) mk.textContent = (ORTHO ? '' : '📍 ') + label + (SHOP_METRO ? ' — comparing local hospitals' : ' — ' + N_HOSP + ' hospitals statewide');
-    ['bill-metro', 'ask-metro'].forEach(id => { const e = $(id); if (e) e.value = SHOP_METRO; });
+    const bm = $('bill-metro'); if (bm) bm.value = SHOP_METRO;
     refetchShop().then(applyDeductible);
   }
   function applyDeductible(){
@@ -695,20 +679,6 @@
   }
   function loadExample(){
     document.getElementById('codes').value="73721 MRI lower extremity 2,400.00\n99284 ER visit 1,800\n80053 metabolic panel 450";
-  }
-  async function askCoach(preset){
-    const box = document.getElementById('askq');
-    const q = (preset || box.value).trim(); if (!q) return;
-    if (preset) box.value = q;
-    const out = document.getElementById('ask-out');
-    out.className = 'thinking'; out.textContent = 'Thinking…';
-    const fd = new FormData();
-    fd.append('question', q);
-    ['codes','state','payer','gfe','metro'].forEach(k => fd.append(k, document.getElementById('ask-'+k).value));
-    try {
-      const r = await fetch('/ask', {method:'POST', body: fd});
-      out.className = 'answer'; out.textContent = (await r.text()).trim();
-    } catch (e) { out.className = 'answer'; out.textContent = 'Something went wrong — try again.'; }
   }
 </script>
 </body>
